@@ -1,0 +1,281 @@
+/* MyPage portfolio and household ledger: rounded cards and theme-matched tints.
+   Fonts, layout and the see-through card surfaces come from the existing files;
+   this file only refines corners, borders, tints and the entry tabs.
+   Every colour here is derived from the palette the site's colour setting already provides. */
+
+/* Tints follow the selected theme colour (the button colour already carries its hue). */
+body.kn-ledger-letter:not([data-kn-ledger-dark="true"]) {
+  --kn-ledger-line:color-mix(in srgb,var(--kn-sh-button,#607765) 20%,#e6e3d8);
+  --kn-ledger-chip:color-mix(in srgb,var(--kn-sh-button,#607765) 9%,#f5f3ea);
+}
+body.kn-ledger-letter {
+  --kk-polish-radius:22px;
+  --kk-polish-radius-inner:16px;
+  --kk-polish-border:1.5px solid var(--kn-ledger-line);
+}
+
+/* Rounded cards: portfolio goal and holdings. */
+html body.kn-ledger-letter #tab-assets :is(#poGoalHero,.po-assets-group) {
+  border-radius:var(--kk-polish-radius);
+  border:var(--kk-polish-border);
+}
+html body.kn-ledger-letter #tab-assets .po-button {border-radius:999px}
+
+/* Goal editor buttons use the theme instead of a fixed rose tone. */
+body.kn-ledger-letter:not([data-kn-ledger-dark="true"]) #tab-assets #poGoalHero {
+  --po-goal-save-background:color-mix(in srgb,var(--kn-sh-button,#607765) 22%,#f3efe6);
+  --po-goal-save-text:var(--kn-ledger-ink,#343331);
+  --po-goal-card-border:var(--kn-ledger-line);
+}
+
+/* Rounded cards: household ledger. */
+html body.kn-ledger-letter :is(.kk-paper-overview,.kk-monthly-entry,.kk-expense-breakdown),
+html body.kn-ledger-letter.kn-ledger-paper .kk-paper-overview {
+  border-radius:var(--kk-polish-radius);
+  border:var(--kk-polish-border);
+}
+html body.kn-ledger-letter .kk-home-trend {
+  border-radius:var(--kk-polish-radius);
+  border:var(--kk-polish-border);
+  padding:18px;
+  margin-bottom:16px;
+}
+html body.kn-ledger-letter.kn-ledger-paper .kk-paper-overview .sum-item,
+html body.kn-ledger-letter .sum-item {
+  border-radius:var(--kk-polish-radius-inner);
+  border:0;
+  background:color-mix(in srgb,var(--kn-ledger-chip) 70%,transparent);
+}
+html body.kn-ledger-letter .kk-paper-overview .sum-grid {gap:10px}
+html body.kn-ledger-letter :is(.mnav-btn,.kk-receipt-sources > summary) {border-radius:999px}
+/* Income / expense / investment tabs: the same soft pill as the page switch. */
+html body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form .form-tabs {
+  gap:4px;padding:4px;border:0;border-radius:999px;background:var(--kn-ledger-chip);
+}
+html body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form .ftab {border-radius:999px;min-height:40px}
+html body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form .ftab[aria-pressed="true"] {
+  background:var(--kn-ledger-paper);
+  box-shadow:0 1px 4px color-mix(in srgb,var(--kn-ledger-ink) 10%,transparent);
+}
+html body.kn-ledger-letter .inp {border-radius:12px}
+
+/* Easier to read: a small colour dot shows which figure is which. */
+body.kn-ledger-letter .kk-paper-overview .sum-item .sum-lbl {display:flex;align-items:center;gap:6px}
+body.kn-ledger-letter .kk-paper-overview .sum-item .sum-lbl::before {
+  content:"";flex:none;inline-size:8px;block-size:8px;border-radius:50%;
+  background:var(--kk-dot,var(--kn-ledger-muted));
+}
+body.kn-ledger-letter .kk-paper-overview .sum-item:has(.sum-num.green) {--kk-dot:var(--kn-ledger-income)}
+body.kn-ledger-letter .kk-paper-overview .sum-item:has(.sum-num.red) {--kk-dot:var(--kn-ledger-expense)}
+body.kn-ledger-letter .kk-paper-overview .sum-item:has(.sum-num.teal) {--kk-dot:var(--kn-ledger-ink)}
+body.kn-ledger-letter .kk-paper-overview .sum-item:has(.sum-num.sage) {--kk-dot:var(--kn-ledger-investment)}
+
+/* Phones: the chart sits on the left so its labels stay clear of the floating chat button. */
+@container po-holdings (max-width:499px) {
+  #tab-assets .po-assets-group .po-columns:where(:has(.po-pie:not([hidden]))) {
+    grid-template-columns:min(42%,170px) minmax(0,1fr);
+    column-gap:16px;
+  }
+  #tab-assets .po-chart {grid-column:1}
+  #tab-assets .po-chart:not(:has(.po-pie[hidden])) + .po-allocation {grid-column:2}
+}
+@container po-holdings (max-width:480px) {
+  #tab-assets .po-chart:not(:has(.po-pie[hidden])) + .po-allocation {padding-inline-end:52px}
+}
+
+/* Goal card: the progress bar comes first, then "現在" and "達成率" underneath it. */
+html body.kn-ledger-letter #tab-assets[data-po-ready="true"] #poGoalBody {display:flex;flex-direction:column}
+html body.kn-ledger-letter #tab-assets #poGoalHero #poGoalBody > .po-track {order:1;margin-top:12px;height:10px;border-radius:999px}
+html body.kn-ledger-letter #tab-assets #poGoalHero #poGoalBody > .po-goal-progress-title {order:2;margin:8px 0 0}
+html body.kn-ledger-letter #tab-assets #poGoalHero #poGoalBody > :not(.po-track,.po-goal-progress-title) {order:3}
+/* Goal card spacing: tighter, like a compact summary card. */
+html body.kn-ledger-letter #tab-assets #poGoalHero {padding:16px 22px 20px}
+html body.kn-ledger-letter #tab-assets #poGoalHero > .po-heading {margin-bottom:2px}
+html body.kn-ledger-letter #tab-assets[data-po-ready="true"] #poGoalHero #poGoalBody {min-block-size:0}
+/* Holdings chart: soft pastel colours from the same family as the background theme colour.
+   Each slice keeps the theme hue (or a close neighbour) and is mixed only towards light,
+   so no brown or grey tones appear. Browsers without relative colours use clear pastels. */
+body.kn-ledger-letter:not([data-kn-ledger-dark="true"]) #tab-assets.po-overview {
+  --po-category-0:#b5e2c4;
+  --po-category-1:#b8dbee;
+  --po-category-2:#d2c8f0;
+  --po-category-3:#f4c6d3;
+  --po-category-4:#f6e2aa;
+  --po-category-5:#f6cdbd;
+  --po-category-6:#c6d0f5;
+}
+@supports (color:hsl(from red h s l)) {
+  body.kn-ledger-letter:not([data-kn-ledger-dark="true"]) #tab-assets.po-overview {
+    --kk-chart-base:var(--kn-sh-button,#607765);
+    --po-category-0:hsl(from var(--kk-chart-base) h 38% 74%);
+    --po-category-1:hsl(from var(--kk-chart-base) h 36% 84%);
+    --po-category-2:hsl(from var(--kk-chart-base) calc(h + 38) 42% 76%);
+    --po-category-3:hsl(from var(--kk-chart-base) calc(h - 38) 42% 76%);
+    --po-category-4:hsl(from var(--kk-chart-base) h 36% 82%);
+    --po-category-5:hsl(from var(--kk-chart-base) calc(h + 75) 38% 80%);
+    --po-category-6:hsl(from var(--kk-chart-base) calc(h - 75) 38% 80%);
+  }
+}
+/* Goal progress bar: a little lighter than the button colour. */
+body.kn-ledger-letter:not([data-kn-ledger-dark="true"]) #tab-assets #poGoalHero .po-fill {
+  background:color-mix(in srgb,var(--kn-ledger-button,#74784b) 78%,#ffffff);
+  border-radius:999px;
+}
+
+/* "資産を追加" form: clean line style (design B) — no box, underlined fields, round buttons. */
+html body.kn-ledger-letter #tab-assets .po-assets-group #poEditor {
+  padding:6px 2px 4px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+html body.kn-ledger-letter #tab-assets #poEditor .po-entry-value {
+  background:transparent;
+  border:0;
+  border-bottom:1.5px solid var(--kn-ledger-line);
+  border-radius:0;
+}
+html body.kn-ledger-letter #tab-assets #poEditor .po-entry-value:has([aria-invalid="true"]) {
+  border-bottom-color:var(--kn-ledger-expense,#a15f54);
+}
+/* Typed text stays small and calm (16px keeps phones from zooming in). */
+html body.kn-ledger-letter #tab-assets #poEditor .po-entry-value .inp {
+  font-size:max(16px,calc(16px * var(--kn-ledger-scale,1)))!important;
+}
+html body.kn-ledger-letter #tab-assets #poEditor .po-actions {gap:10px;margin-top:18px}
+html body.kn-ledger-letter #tab-assets #poEditor :is(#poCancelButton,#poSaveButton) {
+  min-block-size:46px;
+  padding-inline:22px;
+  border-radius:999px;
+}
+html body.kn-ledger-letter #tab-assets #poEditor #poCancelButton {
+  background:transparent;
+  border:1.5px solid var(--kn-ledger-line);
+  color:var(--kn-ledger-ink,#343331);
+}
+html body.kn-ledger-letter #tab-assets #poEditor #poSaveButton {
+  background:var(--kn-ledger-button,#607765);
+  border:1.5px solid transparent;
+  color:var(--kn-ledger-on-button,#ffffff);
+}
+/* Field names live inside the fields as light placeholder text; the labels stay for screen readers. */
+html body.kn-ledger-letter #tab-assets #poEditor :is(label[for="ast-cat"],.po-field-name) {
+  position:absolute;inline-size:1px;block-size:1px;margin:-1px;padding:0;overflow:hidden;
+  clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;
+}
+html body.kn-ledger-letter #tab-assets #poEditor .po-field {margin-block-start:6px}
+html body.kn-ledger-letter #tab-assets #poEditor #ast-amount::placeholder {
+  color:var(--po-entry-muted,var(--kn-ledger-muted));
+  font-size:max(12px,calc(14px * var(--kn-ledger-scale,1)));
+  font-weight:300;
+  opacity:1;
+}
+/* The saved assets list sits in its own rounded card below "保有資産". */
+html body.kn-ledger-letter #tab-assets .po-holdings-card {
+  container:po-holdings / inline-size;
+  margin-top:16px;
+  padding:6px 20px;
+  border-radius:var(--kk-polish-radius);
+  border:var(--kk-polish-border);
+}
+html body.kn-ledger-letter #tab-assets .po-assets-group #poEditor {margin-bottom:0}
+html body.kn-ledger-letter #tab-assets .po-holdings-card #asset-list-el {border-top:0}
+html body.kn-ledger-letter #tab-assets .po-holdings-card #asset-list-el > :last-child {border-bottom:0}
+/* Same see-through ivory as the cards above it on MyPage. */
+body.kn-ledger-paper.kn-ledger-embedded[data-kk-mypage-view="assets"] #tab-assets > .po-holdings-card {
+  --portfolio-panel-tint:color-mix(in srgb,var(--portfolio-panel-ivory,#fffaf0) 88%,var(--kn-ledger-bg));
+  background:color-mix(in srgb,var(--portfolio-panel-tint) 58%,transparent);
+}
+@media (forced-colors: active) {
+  body.kn-ledger-paper.kn-ledger-embedded[data-kk-mypage-view="assets"] #tab-assets > .po-holdings-card {background:Canvas}
+}
+
+/* Goal bar grows from the left each time the portfolio opens. */
+html body.kn-ledger-letter #tab-assets #poGoalHero #poGoalBody {position:relative}
+html body.kn-ledger-letter #tab-assets #poGoalHero .po-fill {
+  transform-origin:left center;
+  animation:kkGoalGrow 1.4s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes kkGoalGrow {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* Goal reached: a soft sparkle at the end of the bar. */
+
+html body.kn-ledger-letter #tab-assets #poGoalHero .kk-goal-spark {
+  position:absolute;top:13px;right:6px;inline-size:8px;block-size:8px;border-radius:50%;
+  background:color-mix(in srgb,var(--kn-ledger-button,#607765) 45%,#ffffff);
+  opacity:0;pointer-events:none;
+  animation:kkSpark 1.2s 1.4s ease-out both;
+}
+html body.kn-ledger-letter #tab-assets #poGoalHero .kk-goal-spark-a {--kk-x:-18px;--kk-y:-18px}
+html body.kn-ledger-letter #tab-assets #poGoalHero .kk-goal-spark-b {--kk-x:4px;--kk-y:-24px;background:color-mix(in srgb,var(--kn-ledger-button,#607765) 25%,#ffffff)}
+html body.kn-ledger-letter #tab-assets #poGoalHero .kk-goal-spark-c {--kk-x:12px;--kk-y:-8px;background:#f3e3a6}
+@keyframes kkSpark {
+  0%{opacity:0;transform:scale(.2)}
+  40%{opacity:1}
+  100%{opacity:0;transform:translate(var(--kk-x),var(--kk-y)) scale(1)}
+}
+/* Saved asset rows: one small, calm icon per asset kind. */
+html body.kn-ledger-letter #tab-assets .po-asset:has(> .kk-asset-icon) {
+  grid-template-columns:auto minmax(0,1fr) minmax(75px,auto);
+}
+html body.kn-ledger-letter #tab-assets .kk-asset-icon {
+  display:grid;place-items:center;inline-size:34px;block-size:34px;border-radius:50%;
+  background:transparent;
+  border:1px solid color-mix(in srgb,var(--kn-ledger-button,#607765) 22%,transparent);
+  box-sizing:border-box;
+}
+html body.kn-ledger-letter #tab-assets .kk-asset-icon svg {
+  inline-size:17px;block-size:17px;fill:none;
+  stroke:var(--kn-ledger-button,#607765);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+}
+@media (prefers-reduced-motion:reduce) {
+  html body.kn-ledger-letter #tab-assets #poGoalHero .po-fill {animation:none}
+  html body.kn-ledger-letter #tab-assets #poGoalHero .kk-goal-spark {display:none}
+}
+
+/* Faint investment drawing inside the goal card. They sit behind everything,
+   ignore taps, and are light enough not to compete with the text. */
+html body.kn-ledger-letter #tab-assets #poGoalHero {position:relative;isolation:isolate}
+html body.kn-ledger-letter #tab-assets #poGoalHero::before {
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  background-color:color-mix(in srgb,var(--kn-ledger-button,#607765) 8%,transparent);
+  -webkit-mask:var(--kk-art) no-repeat center/contain;mask:var(--kk-art) no-repeat center/contain;
+}
+html body.kn-ledger-letter #tab-assets #poGoalHero::before {
+  --kk-art:var(--kk-goal-art,url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M0 104 C50 100 80 102 120 92 S190 94 230 78 S300 74 340 50 S385 22 400 12 L400 110 L0 110Z" fill="%23000" opacity=".35"/><path d="M0 104 C50 100 80 102 120 92 S190 94 230 78 S300 74 340 50 S385 22 400 12" fill="none" stroke="%23000" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'));
+  /* Full card width, resting on the bottom edge of the card. */
+  inset-inline:0;inset-block-end:0;block-size:min(120px,62%);
+  border-radius:0 0 var(--kk-polish-radius) var(--kk-polish-radius);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  animation:kkArtDraw 4s .2s linear both;
+}
+/* The line draws from left to right (once, when the page opens). */
+@keyframes kkArtDraw {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce) {
+  html body.kn-ledger-letter #tab-assets #poGoalHero::before {animation:none}
+}
+@media (forced-colors: active) {
+  html body.kn-ledger-letter #tab-assets #poGoalHero::before {display:none}
+}
+
+/* One glowing dot climbs along the goal line as it is drawn (once, when the page opens). */
+@property --kk-dx {syntax:"<percentage>";inherits:false;initial-value:98.5%}
+@property --kk-dy {syntax:"<percentage>";inherits:false;initial-value:10.9%}
+@property --kk-glow {syntax:"<length>";inherits:false;initial-value:11px}
+html body.kn-ledger-letter #tab-assets #poGoalHero::after {
+  --kk-core:color-mix(in srgb,var(--kn-ledger-button,#607765) 50%,#ffffff);
+  --kk-halo:color-mix(in srgb,var(--kn-ledger-button,#607765) 28%,transparent);
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset-inline:0;inset-block-end:0;block-size:min(120px,62%);
+  border-radius:0 0 var(--kk-polish-radius) var(--kk-polish-radius);
+  background:radial-gradient(circle var(--kk-glow) at var(--kk-dx) var(--kk-dy),
+    var(--kk-core) 0 3.5px,var(--kk-halo) 4.5px,transparent 100%);
+  animation:kkDotClimb 4s .2s linear both,kkDotGlow .8s .2s ease-in-out 6 alternate both;
+}
+@keyframes kkDotGlow {from{--kk-glow:8px}to{--kk-glow:15px}}
+@keyframes kkDotClimb {0%{--kk-dx:1.5%;--kk-dy:94.5%}5%{--kk-dx:5.3%;--kk-dy:93.2%}10%{--kk-dx:10.1%;--kk-dy:92.3%}15%{--kk-dx:15.2%;--kk-dy:91.3%}20%{--kk-dx:20.1%;--kk-dy:89.9%}25%{--kk-dx:24.9%;--kk-dy:87.5%}30%{--kk-dx:30.0%;--kk-dy:83.6%}35%{--kk-dx:35.0%;--kk-dy:80.5%}40%{--kk-dx:39.8%;--kk-dy:79.5%}45%{--kk-dx:45.1%;--kk-dy:79.2%}50%{--kk-dx:49.7%;--kk-dy:78.1%}55%{--kk-dx:55.3%;--kk-dy:73.8%}60%{--kk-dx:59.7%;--kk-dy:68.0%}65%{--kk-dx:65.3%;--kk-dy:63.5%}70%{--kk-dx:69.9%;--kk-dy:61.4%}75%{--kk-dx:75.2%;--kk-dy:58.8%}80%{--kk-dx:80.0%;--kk-dy:54.2%}85%{--kk-dx:85.0%;--kk-dy:45.5%}90%{--kk-dx:90.0%;--kk-dy:34.4%}95%{--kk-dx:95.1%;--kk-dy:22.7%}100%{--kk-dx:98.5%;--kk-dy:10.9%}}
+@media (prefers-reduced-motion:reduce) {
+  html body.kn-ledger-letter #tab-assets #poGoalHero::after {animation:none}
+}
+@media (forced-colors: active) {
+  html body.kn-ledger-letter #tab-assets #poGoalHero::after {display:none}
+}
