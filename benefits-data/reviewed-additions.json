@@ -2621,6 +2621,58 @@
           "schedules": []
         }
       ]
+    },
+    {
+      "code": "2002",
+      "symbol": "2002.T",
+      "name": "日清製粉グループ本社",
+      "category": "食品",
+      "versions": [
+        {
+          "id": "current-html-reviewed-20261129",
+          "status": "active",
+          "effective_from": null,
+          "effective_until": null,
+          "announced_on": null,
+          "verified_on": "2026-11-29",
+          "source": {
+            "kind": "issuer_primary",
+            "url": "https://www.nisshin.com/ir/stock/hospitality/",
+            "title": "日清製粉グループ 公式株主優待",
+            "security_code": "2002",
+            "issuer_name": "日清製粉グループ本社",
+            "evidence_kind": "primary_page_observation_note",
+            "observed_at": "2026-11-29T21:44:14.109+09:00",
+            "evidence_path": "evidence/reviewed-2002-observation-note-20261129.json",
+            "evidence_sha256": "0b47bdc50b05dc54e350576c166f890dcd0ecef84852b079aafae69ce77a0fee"
+          },
+          "review": {
+            "status": "reviewed",
+            "reviewed_by": "official-source-cross-check",
+            "issuer_identity": true,
+            "programme_status": true,
+            "eligibility": true,
+            "future_changes": true,
+            "all_future_amendments_verified_absent": false
+          },
+          "period": "毎年3月31日が基準日。現行条件の適用開始日は未確認です。",
+          "conditions": "500株以上が対象で、1単元は100株です。保有期間、同一株主番号、連続名簿回数の要件は記載未確認。",
+          "use": "グループの商品等。2026年3月期は健康食品、製品詰め合わせ、または寄付から一つを選択。2027年3月期の品目は未確認。",
+          "delivery": "案内は6月上旬発送予定。公式案内によると申し込みから商品発送まで約1か月かかる場合がある。",
+          "tiers": [
+            {
+              "id": "500plus",
+              "shares_min": 500,
+              "shares_max": null,
+              "holding_months_min": null,
+              "holding_requirement": "保有期間、同一株主番号、連続名簿回数の要件は記載未確認。",
+              "reward": "グループの商品等",
+              "conditions": "2026年3月期は一つを選択。2027年3月期の品目は未確認。"
+            }
+          ],
+          "schedules": []
+        }
+      ]
     }
   ]
 }
