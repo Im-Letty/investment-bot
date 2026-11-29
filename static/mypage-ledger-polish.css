@@ -258,21 +258,22 @@ html body.kn-ledger-letter #tab-assets #poGoalHero::before {
 }
 
 /* One glowing dot climbs along the goal line as it is drawn (once, when the page opens). */
-@property --kk-dx {syntax:"<percentage>";inherits:false;initial-value:98.5%}
-@property --kk-dy {syntax:"<percentage>";inherits:false;initial-value:10.9%}
+@property --kk-dx {syntax:"<percentage>";inherits:false;initial-value:96%}
+@property --kk-dy {syntax:"<number>";inherits:false;initial-value:.12}
 @property --kk-glow {syntax:"<length>";inherits:false;initial-value:11px}
 html body.kn-ledger-letter #tab-assets #poGoalHero::after {
-  --kk-core:color-mix(in srgb,var(--kn-ledger-button,#607765) 50%,#ffffff);
-  --kk-halo:color-mix(in srgb,var(--kn-ledger-button,#607765) 28%,transparent);
+  --kk-core:color-mix(in srgb,var(--kn-ledger-button,#607765) 36%,#ffffff);
+  --kk-halo:color-mix(in srgb,var(--kn-ledger-button,#607765) 16%,transparent);
   content:"";position:absolute;z-index:-1;pointer-events:none;
-  inset-inline:0;inset-block-end:0;block-size:min(120px,62%);
+  /* 28px taller than the line drawing so the glow is never cut off at the top. */
+  inset-inline:0;inset-block-end:0;block-size:calc(min(120px,62%) + 28px);
   border-radius:0 0 var(--kk-polish-radius) var(--kk-polish-radius);
-  background:radial-gradient(circle var(--kk-glow) at var(--kk-dx) var(--kk-dy),
+  background:radial-gradient(circle var(--kk-glow) at var(--kk-dx) calc(28px + var(--kk-dy) * (100% - 28px)),
     var(--kk-core) 0 3.5px,var(--kk-halo) 4.5px,transparent 100%);
   animation:kkDotClimb 4s .2s linear both,kkDotGlow .8s .2s ease-in-out 6 alternate both;
 }
 @keyframes kkDotGlow {from{--kk-glow:8px}to{--kk-glow:15px}}
-@keyframes kkDotClimb {0%{--kk-dx:1.5%;--kk-dy:94.5%}5%{--kk-dx:5.3%;--kk-dy:93.2%}10%{--kk-dx:10.1%;--kk-dy:92.3%}15%{--kk-dx:15.2%;--kk-dy:91.3%}20%{--kk-dx:20.1%;--kk-dy:89.9%}25%{--kk-dx:24.9%;--kk-dy:87.5%}30%{--kk-dx:30.0%;--kk-dy:83.6%}35%{--kk-dx:35.0%;--kk-dy:80.5%}40%{--kk-dx:39.8%;--kk-dy:79.5%}45%{--kk-dx:45.1%;--kk-dy:79.2%}50%{--kk-dx:49.7%;--kk-dy:78.1%}55%{--kk-dx:55.3%;--kk-dy:73.8%}60%{--kk-dx:59.7%;--kk-dy:68.0%}65%{--kk-dx:65.3%;--kk-dy:63.5%}70%{--kk-dx:69.9%;--kk-dy:61.4%}75%{--kk-dx:75.2%;--kk-dy:58.8%}80%{--kk-dx:80.0%;--kk-dy:54.2%}85%{--kk-dx:85.0%;--kk-dy:45.5%}90%{--kk-dx:90.0%;--kk-dy:34.4%}95%{--kk-dx:95.1%;--kk-dy:22.7%}100%{--kk-dx:98.5%;--kk-dy:10.9%}}
+@keyframes kkDotClimb {0%{--kk-dx:1.5%;--kk-dy:0.945}5%{--kk-dx:5.3%;--kk-dy:0.932}10%{--kk-dx:10.1%;--kk-dy:0.923}15%{--kk-dx:15.2%;--kk-dy:0.913}20%{--kk-dx:20.1%;--kk-dy:0.899}25%{--kk-dx:24.9%;--kk-dy:0.875}30%{--kk-dx:30.0%;--kk-dy:0.836}35%{--kk-dx:35.0%;--kk-dy:0.805}40%{--kk-dx:39.8%;--kk-dy:0.795}45%{--kk-dx:45.1%;--kk-dy:0.792}50%{--kk-dx:49.7%;--kk-dy:0.781}55%{--kk-dx:55.3%;--kk-dy:0.738}60%{--kk-dx:59.7%;--kk-dy:0.680}65%{--kk-dx:65.3%;--kk-dy:0.635}70%{--kk-dx:69.9%;--kk-dy:0.614}75%{--kk-dx:75.2%;--kk-dy:0.588}80%{--kk-dx:80.0%;--kk-dy:0.542}85%{--kk-dx:85.0%;--kk-dy:0.455}90%{--kk-dx:90.0%;--kk-dy:0.344}95%{--kk-dx:95.1%;--kk-dy:0.227}100%{--kk-dx:96.0%;--kk-dy:0.109}}
 @media (prefers-reduced-motion:reduce) {
   html body.kn-ledger-letter #tab-assets #poGoalHero::after {animation:none}
 }
