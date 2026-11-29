@@ -76,6 +76,8 @@
   }
   // ---- Goal line shaped by the saved amounts ----
   var lineKey = '';
+  var lineShape = '';                // amounts behind the line currently shown
+  var openedAt = Date.now();
   function amountOf(text) {
     var value = parseFloat(String(text || '').replace(/[^0-9.\-]/g, ''));
     return isFinite(value) ? value : 0;
@@ -93,6 +95,16 @@
     var key = amounts.join(',') + '|' + progress;
     if (key === lineKey) return;
     lineKey = key;
+    // Redraw the line only when saved amounts change after the page has settled,
+    // not while the page is first loading.
+    var shape = amounts.length ? key : '';
+    if (shape && lineShape && shape !== lineShape && Date.now() - openedAt > 2500) {
+      hero.classList.remove('kk-line-redraw');
+      void hero.offsetWidth;
+      hero.classList.add('kk-line-redraw');
+      setTimeout(function () { hero.classList.remove('kk-line-redraw'); }, 2600);
+    }
+    if (shape) lineShape = shape;
     var style = doc.getElementById('kkGoalLineMotion');
     var total = amounts.reduce(function (sum, value) { return sum + Math.max(0, value); }, 0);
     if (progress < 0 || !amounts.length || !(total > 0)) {
