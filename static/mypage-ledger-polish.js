@@ -124,9 +124,10 @@
     // The glowing dot follows the same line (keyframes every 5% of the width).
     var frames = '';
     for (var step = 0; step <= 100; step += 5) {
-      var x = step * 4, best = samples[0];
+      // Stop a little before the right edge so the glow is not cut off by the card corner.
+      var x = Math.min(step * 4, 384), best = samples[0];
       samples.forEach(function (point) { if (Math.abs(point[0] - x) < Math.abs(best[0] - x)) best = point; });
-      frames += step + '%{--kk-dx:' + Math.min(98.5, Math.max(1.5, best[0] / 4)).toFixed(1) + '%;--kk-dy:' + (best[1] / 110 * 100).toFixed(1) + '%}';
+      frames += step + '%{--kk-dx:' + Math.min(96, Math.max(1.5, best[0] / 4)).toFixed(1) + '%;--kk-dy:' + (best[1] / 110).toFixed(3) + '}';
     }
     if (!style) {
       style = doc.createElement('style');
