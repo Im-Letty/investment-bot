@@ -1,7 +1,7 @@
 # Shareholder benefits calendar
 
-The catalogue contains 43 company information records: the original nine reviewed
-on 2026-09-25 and 34 additions reviewed from 2026-10-17 through 2026-11-03.
+The catalogue contains 44 company information records: the original nine reviewed
+on 2026-09-25 and 35 additions reviewed from 2026-10-17 through 2026-11-29.
 This total includes past one-time record information; it is not a count of
 companies currently offering an annual programme. The owner chose phased
 expansion using free official sources only. This remains a partial, manually reviewed catalogue, not a
