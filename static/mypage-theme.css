@@ -558,104 +558,32 @@ body.kn-home-a #myPageOv:is([data-mp-view="assets"],[data-mp-view="ledger"]) .mo
   background:transparent!important;
 }
 
-body.kn-home-a #myPageOv.open[data-mp-view="assets"] {
-  /* Keep the morning letter hue and use only the photo's light and shadow. */
-  --mp-morning-bg:var(--kn-nav-mypage-bg,var(--kn-sh-bg,#f3f1e4));
-  --mp-photo-wash-start:68%;
-  --mp-photo-wash-end:56%;
-  --mp-contour-light:rgb(255 255 255 / .56);
-  --mp-contour-soft:rgb(255 255 255 / .16);
-  --mp-contour-bloom:rgb(255 255 255 / .22);
-  --mp-contour-shade:color-mix(in srgb,var(--mp-morning-bg) 88%,#000);
-  --mp-glass-wave-opacity: .60;
-  background:
-    radial-gradient(ellipse 75% 40% at 92% 10%,var(--mp-contour-bloom),transparent 86%),
-    radial-gradient(ellipse 60% 65% at 0% 85%,
-      color-mix(in srgb,var(--mp-contour-shade) 25%,transparent),transparent 85%),
-    linear-gradient(110deg,
-      color-mix(in srgb,var(--mp-morning-bg) var(--mp-photo-wash-start),transparent),
-      color-mix(in srgb,var(--mp-morning-bg) var(--mp-photo-wash-end),transparent)),
-    url("/static/mypage-portfolio-rose-smooth.webp") right center / cover no-repeat var(--mp-morning-bg) !important;
-  background-blend-mode:normal,normal,normal,luminosity;
-}
-
-@media (max-width:640px) {
-  body.kn-home-a #myPageOv.open[data-mp-view="assets"] { background-position: 72% center !important; }
-}
-
-body.kn-home-a[data-theme="dark"] #myPageOv.open[data-mp-view="assets"] {
-  --mp-photo-wash-start:94%;
-  --mp-photo-wash-end:88%;
-  --mp-contour-light:rgb(255 255 255 / .16);
-  --mp-contour-soft:rgb(255 255 255 / .05);
-  --mp-contour-bloom:rgb(255 255 255 / .035);
-  --mp-glass-wave-opacity: .23;
-}
-
-/* Paint the drifting light behind the controls and the scrollable content. */
-body.kn-home-a #myPageOv.open[data-mp-view="assets"]::before,
-body.kn-home-a #myPageOv.open:is([data-mp-view="assets"],[data-mp-view="ledger"])::after {
-  content:"";
-  position:absolute;
-  z-index:-1;
-  pointer-events:none;
-}
-
-body.kn-home-a #myPageOv.open[data-mp-view="assets"]::before {
-  inset:0;
-  background:url("/static/mypage-portfolio-soft-wave.png") left center / 68% 100% no-repeat;
-  opacity:0;
-}
-
-body.kn-home-a #myPageOv.open:is([data-mp-view="assets"],[data-mp-view="ledger"])::after {
-  inset:-12%;
-}
-
-body.kn-home-a #myPageOv.open[data-mp-view="assets"]::after {
-  background:
-    radial-gradient(ellipse 78% 70% at 97% 11%,
-      transparent 46%,var(--mp-contour-light) 46.2%,var(--mp-contour-soft) 46.6%,
-      transparent 49%,var(--mp-contour-soft) 53%,transparent 53.3%),
-    radial-gradient(ellipse 98% 76% at -3% 94%,
-      transparent 45%,var(--mp-contour-light) 45.2%,var(--mp-contour-soft) 45.7%,
-      transparent 50%,var(--mp-contour-soft) 54%,transparent 54.3%),
-    radial-gradient(ellipse 35% 24% at 78% 35%,var(--mp-contour-bloom),transparent);
-}
-
-body.kn-home-a #myPageOv.open[data-mp-view="ledger"] {
+/* Share the household ledger backdrop across the two financial views. */
+body.kn-home-a #myPageOv.open:is([data-mp-view="assets"],[data-mp-view="ledger"]) {
   --mp-ledger-light:rgb(255 255 255 / .50);
   --mp-ledger-reflection:rgb(255 255 255 / .25);
 }
 
-body.kn-home-a[data-theme="dark"] #myPageOv.open[data-mp-view="ledger"] {
+body.kn-home-a[data-theme="dark"] #myPageOv.open:is([data-mp-view="assets"],[data-mp-view="ledger"]) {
   --mp-ledger-light:rgb(255 255 255 / .075);
   --mp-ledger-reflection:rgb(255 255 255 / .045);
 }
 
-body.kn-home-a #myPageOv.open[data-mp-view="ledger"]::after {
+body.kn-home-a #myPageOv.open:is([data-mp-view="assets"],[data-mp-view="ledger"])::after {
+  content:"";
+  position:absolute;
+  inset:-12%;
+  z-index:-1;
+  pointer-events:none;
   background:
     radial-gradient(ellipse 52% 28% at 76% 36%,var(--mp-ledger-light),transparent),
     radial-gradient(ellipse 37% 32% at 24% 80%,var(--mp-ledger-reflection),transparent);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  body.kn-home-a #myPageOv.open[data-mp-view="assets"]::before { content:none; }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  body.kn-home-a #myPageOv.open[data-mp-view="assets"]::before {
-    animation:mp-glass-wave 12s linear infinite;
-  }
   body.kn-home-a #myPageOv.open:is([data-mp-view="assets"],[data-mp-view="ledger"])::after {
     animation:mp-glass-drift 12s ease-in-out infinite alternate;
   }
-}
-
-@keyframes mp-glass-wave {
-  from {transform:translateX(88%)}
-  0%,6%,88%,100% {opacity:0}
-  27%,58% {opacity:var(--mp-glass-wave-opacity)}
-  to {transform:translateX(-68%)}
 }
 
 @keyframes mp-glass-drift {
@@ -664,8 +592,6 @@ body.kn-home-a #myPageOv.open[data-mp-view="ledger"]::after {
 }
 
 @media (forced-colors: active) {
-  body.kn-home-a #myPageOv.open[data-mp-view="assets"] { background:Canvas!important; }
-  body.kn-home-a #myPageOv.open[data-mp-view="assets"]::before,
   body.kn-home-a #myPageOv.open:is([data-mp-view="assets"],[data-mp-view="ledger"])::after {
     content:none;
     animation:none;
