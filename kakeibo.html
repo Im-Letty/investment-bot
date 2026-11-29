@@ -81,6 +81,8 @@
   <link rel="stylesheet" href="/static/portfolio-advice.css?v=20261115-soft-surfaces1">
 <script defer src="/static/portfolio-advice.js?v=20261114-advice-dialog1"></script>
   <link rel="stylesheet" href="/static/portfolio-overview.css?v=20261115-soft-surfaces1">
+  <link rel="stylesheet" href="/static/mypage-ledger-polish.css?v=20261129-rounded1">
+  <script defer src="/static/mypage-ledger-polish.js?v=20261129-icons1"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Outfit:wght@400;600;700;800&amp;family=M+PLUS+Rounded+1c:wght@400;700&amp;family=Klee+One:wght@400;600&amp;family=Shippori+Mincho:wght@400;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <style>
@@ -415,7 +417,7 @@ body{padding-bottom:24px;}
       <div class="po-field">
         <label for="ast-cat">資産の種類</label>
         <div class="po-entry-value">
-          <input class="inp" id="ast-cat" type="text" maxlength="80" autocomplete="off" placeholder="例：現金・預金、国内株">
+          <input class="inp" id="ast-cat" type="text" maxlength="80" autocomplete="off" placeholder="資産の種類（例：国内株）">
           <button type="button" id="poAssetKindsToggle" class="po-kind-toggle" aria-label="資産の種類の候補" aria-controls="poAssetKinds" aria-expanded="false">
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
@@ -432,18 +434,18 @@ body{padding-bottom:24px;}
           <button type="button" class="po-kind-option">その他</button>
         </div>
       </div>
-      <label class="po-field" for="ast-amount"><span>金額</span><span class="po-entry-value"><input class="inp" id="ast-amount" type="text" inputmode="decimal" autocomplete="off" aria-label="金額（円）" oninput="kkClearEntryError(this)"><span class="po-entry-yen" aria-hidden="true">円</span></span></label>
+      <label class="po-field" for="ast-amount"><span class="po-field-name">金額</span><span class="po-entry-value"><input class="inp" id="ast-amount" type="text" inputmode="decimal" autocomplete="off" aria-label="金額（円）" placeholder="金額" oninput="kkClearEntryError(this)"><span class="po-entry-yen" aria-hidden="true">円</span></span></label>
     </div>
     <p id="poEditorError" class="po-error" role="alert"></p>
     <div class="po-actions"><button type="button" class="po-button" id="poCancelButton">キャンセル</button><button type="submit" class="po-button po-button-primary" id="poSaveButton">追加する</button></div></fieldset>
   </form>
-  <section class="po-holdings" aria-label="登録した資産">
+  </section>
+  <section class="po-panel po-holdings po-holdings-card" aria-label="登録した資産">
     <div id="asset-list-el" class="po-list po-scroll-list" tabindex="0" role="group" aria-label="登録した資産の一覧"></div>
     <div id="poUndoNotice" class="po-undo" hidden>
       <span id="poUndoText" class="po-visually-hidden" role="status" aria-live="polite"></span>
       <button type="button" id="poUndo" class="po-button">元に戻す</button>
     </div>
-  </section>
   </section>
 </div>
 <div class="tab-content" id="tab-records">
