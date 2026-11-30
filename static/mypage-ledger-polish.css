@@ -259,7 +259,7 @@ html body.kn-ledger-letter #tab-assets #poGoalHero.kk-line-redraw::before {
   html body.kn-ledger-letter #tab-assets #poGoalHero::before {display:none}
 }
 
-/* One glowing dot slowly climbs along the goal line (once, when the page opens). */
+/* One glowing dot slowly climbs along the goal line, starting over each time it reaches the edge. */
 @property --kk-dx {syntax:"<percentage>";inherits:false;initial-value:98.6%}
 @property --kk-dy {syntax:"<number>";inherits:false;initial-value:.12}
 @property --kk-glow {syntax:"<length>";inherits:false;initial-value:11px}
@@ -272,8 +272,8 @@ html body.kn-ledger-letter #tab-assets #poGoalHero::after {
   border-radius:0 0 var(--kk-polish-radius) var(--kk-polish-radius);
   background:radial-gradient(circle var(--kk-glow) at var(--kk-dx) calc(28px + var(--kk-dy) * (100% - 28px)),
     var(--kk-core) 0 3.5px,var(--kk-halo) 4.5px,transparent 100%);
-  /* Starts once the goal bar has finished growing. */
-  animation:kkDotClimb 9s 2.8s linear both,kkDotGlow 1s 2.8s ease-in-out 9 alternate both;
+  /* Starts once the goal bar has finished growing, then climbs again and again. */
+  animation:kkDotClimb 9s 2.8s linear infinite both,kkDotGlow 1s 2.8s ease-in-out infinite alternate both;
 }
 @keyframes kkDotGlow {from{--kk-glow:8px}to{--kk-glow:15px}}
 @keyframes kkDotClimb {0%{--kk-dx:1.5%;--kk-dy:0.945}5%{--kk-dx:5.3%;--kk-dy:0.932}10%{--kk-dx:10.1%;--kk-dy:0.923}15%{--kk-dx:15.2%;--kk-dy:0.913}20%{--kk-dx:20.1%;--kk-dy:0.899}25%{--kk-dx:24.9%;--kk-dy:0.875}30%{--kk-dx:30.0%;--kk-dy:0.836}35%{--kk-dx:35.0%;--kk-dy:0.805}40%{--kk-dx:39.8%;--kk-dy:0.795}45%{--kk-dx:45.1%;--kk-dy:0.792}50%{--kk-dx:49.7%;--kk-dy:0.781}55%{--kk-dx:55.3%;--kk-dy:0.738}60%{--kk-dx:59.7%;--kk-dy:0.680}65%{--kk-dx:65.3%;--kk-dy:0.635}70%{--kk-dx:69.9%;--kk-dy:0.614}75%{--kk-dx:75.2%;--kk-dy:0.588}80%{--kk-dx:80.0%;--kk-dy:0.542}85%{--kk-dx:85.0%;--kk-dy:0.455}90%{--kk-dx:90.0%;--kk-dy:0.344}95%{--kk-dx:95.1%;--kk-dy:0.227}100%{--kk-dx:96.0%;--kk-dy:0.109}}
