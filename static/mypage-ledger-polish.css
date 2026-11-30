@@ -52,6 +52,10 @@ html body.kn-ledger-letter :is(.mnav-btn,.kk-receipt-sources > summary) {border-
 html body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form .form-tabs {
   gap:4px;padding:4px;border:0;border-radius:999px;background:var(--kn-ledger-chip);
 }
+/* Slightly deeper track so the selected pill stands out (light mode only). */
+html body.kn-ledger-letter.kn-ledger-paper:not([data-kn-ledger-dark="true"]) .kk-monthly-form .form-tabs {
+  background:color-mix(in srgb,var(--kn-ledger-chip) 97%,var(--kn-ledger-ink));
+}
 html body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form .ftab {border-radius:999px;min-height:40px}
 html body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form .ftab[aria-pressed="true"] {
   background:var(--kn-ledger-paper);
