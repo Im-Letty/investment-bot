@@ -488,3 +488,14 @@ body.kn-ledger-paper .kk-cal-actions {display:flex;gap:10px;margin-top:6px}
 body.kn-ledger-paper .kk-cal-actions button {flex:1;min-height:48px;border:1px solid var(--kn-ledger-line);border-radius:12px;background:var(--kn-ledger-paper);color:var(--kn-ledger-ink);font:inherit;font-size:calc(15px * var(--kn-ledger-scale,1));cursor:pointer}
 body.kn-ledger-paper .kk-cal-actions .kk-cal-ok {border-color:var(--kn-ledger-button);color:var(--kn-ledger-button);font-weight:700}
 @media (forced-colors:active) {body.kn-ledger-paper .kk-cal-day[aria-pressed="true"] {outline:2px solid Highlight}}
+
+/* Amount boxes: same boxed look as the date and category boxes; no green frame while typing. */
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form :is(#inc-amount,#exp-amount,#inv-amount) {
+  box-sizing:border-box;width:100%;min-height:52px;padding:0 14px!important;
+  border:1px solid var(--kn-ledger-line)!important;border-radius:12px!important;background:var(--kn-ledger-paper)!important;
+  font-variant-numeric:tabular-nums;
+}
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form :is(#inc-amount,#exp-amount,#inv-amount):is(:focus,:focus-visible) {
+  outline:none!important;box-shadow:none!important;border-color:var(--kn-ledger-line)!important;
+}
+
