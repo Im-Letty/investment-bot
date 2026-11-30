@@ -112,17 +112,30 @@
       if (style) style.remove();
       return;
     }
-    // Points in a 400 × 110 drawing: x spreads the assets evenly, y climbs by each amount.
+    // Points in a 400 × 110 drawing. The line ends at x = END so the glowing dot can sit
+    // exactly on its tip without its glow being cut off at the card edge.
+    // Height: each saved asset climbs by its share of the total, mixed with an even
+    // climb, so the line always rises to the right (no flat stretches).
+    var END = 386;
     var top = 0.18 + 0.8 * progress / 100;        // share of the height the line reaches
-    var points = [[0, 104]], running = 0;
+    var points = [[0, 104]], running = 0, count = amounts.length;
     amounts.forEach(function (value, index) {
       running += Math.max(0, value);
-      points.push([400 * (index + 1) / amounts.length, 104 - 98 * top * running / total]);
+      var share = 0.4 * (index + 1) / count + 0.6 * running / total;
+      points.push([END * (index + 1) / count, 104 - 98 * top * share]);
     });
+    // Smooth curve through the points (monotone cubic, so it never dips or overshoots).
+    var n = points.length, slopes = [], tangents = [];
+    for (var i = 0; i < n - 1; i++) slopes.push((points[i + 1][1] - points[i][1]) / (points[i + 1][0] - points[i][0]));
+    for (i = 0; i < n; i++) {
+      if (i === 0) tangents.push(slopes[0]);
+      else if (i === n - 1) tangents.push(slopes[n - 2]);
+      else tangents.push(slopes[i - 1] * slopes[i] <= 0 ? 0 : (slopes[i - 1] + slopes[i]) / 2);
+    }
     var path = 'M0 104', samples = [];
-    for (var i = 1; i < points.length; i++) {
-      var a = points[i - 1], b = points[i], dx = (b[0] - a[0]) / 2.2;
-      var c1 = [a[0] + dx, a[1]], c2 = [b[0] - dx, b[1]];
+    for (i = 1; i < n; i++) {
+      var a = points[i - 1], b = points[i], h = (b[0] - a[0]) / 3;
+      var c1 = [a[0] + h, a[1] + tangents[i - 1] * h], c2 = [b[0] - h, b[1] - tangents[i] * h];
       path += ' C' + c1[0].toFixed(1) + ' ' + c1[1].toFixed(1) + ' ' + c2[0].toFixed(1) + ' ' + c2[1].toFixed(1) + ' ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1);
       for (var k = 0; k <= 24; k++) {
         var t = k / 24;
@@ -130,16 +143,15 @@
       }
     }
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="none">' +
-      '<path d="' + path + ' L400 110 L0 110Z" fill="#000" opacity=".35"/>' +
+      '<path d="' + path + ' L' + END + ' 110 L0 110Z" fill="#000" opacity=".35"/>' +
       '<path d="' + path + '" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
     hero.style.setProperty('--kk-goal-art', 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
-    // The glowing dot follows the same line (keyframes every 5% of the width).
+    // The glowing dot follows the same line from its start to its tip (keyframes every 5%).
     var frames = '';
     for (var step = 0; step <= 100; step += 5) {
-      // Stop a little before the right edge so the glow is not cut off by the card corner.
-      var x = Math.min(step * 4, 384), best = samples[0];
+      var x = END * step / 100, best = samples[0];
       samples.forEach(function (point) { if (Math.abs(point[0] - x) < Math.abs(best[0] - x)) best = point; });
-      frames += step + '%{--kk-dx:' + Math.min(96, Math.max(1.5, best[0] / 4)).toFixed(1) + '%;--kk-dy:' + (best[1] / 110).toFixed(3) + '}';
+      frames += step + '%{--kk-dx:' + Math.max(1.5, best[0] / 4).toFixed(1) + '%;--kk-dy:' + (best[1] / 110).toFixed(3) + '}';
     }
     if (!style) {
       style = doc.createElement('style');
