@@ -395,6 +395,7 @@ def run_job(storage, generator=None, *, cache=None, clock=time.time, preflight=N
             return
         safe = {name: values[name] for name in
                 ("legacy_two_source_polls", "legacy_three_source_polls", "legacy_four_source_polls",
+                 "legacy_five_source_polls",
                  "concurrent_read_records")
                 if type(values.get(name)) is int and 0 <= values[name] <= 128}
         if safe:
