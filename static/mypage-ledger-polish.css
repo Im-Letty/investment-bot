@@ -260,7 +260,7 @@ html body.kn-ledger-letter #tab-assets #poGoalHero.kk-line-redraw::before {
 }
 
 /* One glowing dot slowly climbs along the goal line (once, when the page opens). */
-@property --kk-dx {syntax:"<percentage>";inherits:false;initial-value:96%}
+@property --kk-dx {syntax:"<percentage>";inherits:false;initial-value:98.6%}
 @property --kk-dy {syntax:"<number>";inherits:false;initial-value:.12}
 @property --kk-glow {syntax:"<length>";inherits:false;initial-value:11px}
 html body.kn-ledger-letter #tab-assets #poGoalHero::after {
