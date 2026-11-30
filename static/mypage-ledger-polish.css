@@ -302,3 +302,5 @@ html body.kn-ledger-letter.kn-ledger-paper.kn-ledger-embedded[data-kk-mypage-vie
 @media (forced-colors: active) {
   html body.kn-ledger-letter.kn-ledger-paper.kn-ledger-embedded[data-kk-mypage-view="ledger"] :is(#tab-home > :is(.kk-paper-overview,.kk-monthly-entry,.kk-home-trend),#tab-dashboard > .kk-expense-breakdown) {background:Canvas}
 }
+/* Every other ledger card (graph, calendar and log views) uses the same 22px corners. */
+html body.kn-ledger-letter .card {border-radius:var(--kk-polish-radius,22px)}

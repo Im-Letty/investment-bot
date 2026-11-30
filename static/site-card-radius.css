@@ -1,0 +1,12 @@
+/* One corner size for cards across the site, matching the MyPage portfolio cards:
+   22px for cards, 16px for the smaller boxes inside them. Buttons, chips, round icons
+   and charts keep their own shapes. Loaded after the page styles so these win. */
+
+/* 朝レター (top page): news digest, market/stock card and company news. */
+body.kn-home-a #morning-section > .morning-extra {--kn-home-paper-radius:22px}
+body.kn-home-a #morning-section #knTabWrap :is(.sf-compact-controls,.kn-stock-search-form,.kn-stock-search-dialog,.sf-order-popover) {
+  border-radius:16px;
+}
+
+/* Menu → 表示設定 dialog. */
+#knMenuDisplayOverlay .kn-display-dialog {border-radius:22px}
