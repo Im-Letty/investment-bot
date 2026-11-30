@@ -109,6 +109,13 @@ class SchedulingTests(unittest.TestCase):
         for path in ["/", "/static/home-a.css"]:
             self.assertTrue(PublicReadScheduling.parallel_read(environ(path, "HEAD")))
 
+    def test_mypage_ledger_shell_is_an_entry_page_but_its_neighbours_are_not(self):
+        for method in ("GET", "HEAD"):
+            self.assertTrue(PublicReadScheduling.critical_read(environ("/kakeibo", method)))
+        for path in ("/kakeibo/", "/kakeibo2", "/api/kakeibo"):
+            self.assertFalse(PublicReadScheduling.critical_read(environ(path)))
+        self.assertFalse(PublicReadScheduling.critical_read(environ("/kakeibo", "POST")))
+
     def test_app_exception_releases_the_serial_handler(self):
         failure = RuntimeError("fixture failure")
         app = PublicReadScheduling(lambda env, start_response: (_ for _ in ()).throw(failure))
