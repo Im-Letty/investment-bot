@@ -283,3 +283,11 @@ html body.kn-ledger-letter #tab-assets #poGoalHero::after {
 @media (forced-colors: active) {
   html body.kn-ledger-letter #tab-assets #poGoalHero::after {display:none}
 }
+/* Asset kind list: opens on top of the page as a small menu, so the card does not grow. */
+html body.kn-ledger-letter #tab-assets #poEditor .po-field:has(> #poAssetKinds) {position:relative}
+html body.kn-ledger-letter #tab-assets #poEditor #poAssetKinds {
+  position:absolute;inset-inline:0;inset-block-start:calc(100% + 6px);z-index:30;
+}
+html body.kn-ledger-letter #tab-assets .po-assets-group:has(#poAssetKinds:not([hidden])) {
+  position:relative;z-index:5;
+}
