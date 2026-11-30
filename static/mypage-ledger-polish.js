@@ -99,16 +99,16 @@
     // not while the page is first loading.
     var shape = amounts.length ? key : '';
     if (shape && lineShape && shape !== lineShape && Date.now() - openedAt > 2500) {
-      hero.classList.remove('kk-line-redraw');
-      void hero.offsetWidth;
-      hero.classList.add('kk-line-redraw');
-      setTimeout(function () { hero.classList.remove('kk-line-redraw'); }, 2600);
+      doc.body.classList.remove('kk-line-redraw');
+      void doc.body.offsetWidth;
+      doc.body.classList.add('kk-line-redraw');
+      setTimeout(function () { doc.body.classList.remove('kk-line-redraw'); }, 2600);
     }
     if (shape) lineShape = shape;
     var style = doc.getElementById('kkGoalLineMotion');
     var total = amounts.reduce(function (sum, value) { return sum + Math.max(0, value); }, 0);
     if (progress < 0 || !amounts.length || !(total > 0)) {
-      hero.style.removeProperty('--kk-goal-art');
+      doc.body.style.removeProperty('--kk-goal-art');
       if (style) style.remove();
       return;
     }
@@ -145,7 +145,7 @@
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="none">' +
       '<path d="' + path + ' L' + END + ' 110 L0 110Z" fill="#000" opacity=".35"/>' +
       '<path d="' + path + '" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
-    hero.style.setProperty('--kk-goal-art', 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
+    doc.body.style.setProperty('--kk-goal-art', 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
     // The glowing dot follows the same line from its start to its tip (keyframes every 5%).
     var frames = '';
     for (var step = 0; step <= 100; step += 5) {
