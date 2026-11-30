@@ -1,7 +1,7 @@
 """Keep public entry assets responsive while preserving handler serialization.
 
-A six-request admission limit covers every request except GET/HEAD page and
-static reads. With one eight-thread worker this leaves two threads for entry
+A six-request admission limit covers every request except GET/HEAD page
+(home and the MyPage ledger shell) and static reads. With one eight-thread worker this leaves two threads for entry
 assets, even while admitted handlers wait on the existing serial lock.
 """
 from threading import BoundedSemaphore, Lock
@@ -17,6 +17,9 @@ _BUSY_HEADERS = (
     ("Cache-Control", "no-store"),
     ("Retry-After", "1"),
 )
+
+# Fixed page shells served straight from files (no handler work, no private data).
+_ENTRY_PAGES = frozenset({"/", "/kakeibo"})
 
 # These existing handlers read snapshots and use their own bounded background
 # queues. They never run AI, alter authentication, or await an upstream fetch.
@@ -35,16 +38,19 @@ class PublicReadScheduling:
 
     @staticmethod
     def critical_read(environ):
+        # The MyPage ledger shell is a fixed file like the home page. It is
+        # warmed in the background while the home page loads its data, so it
+        # must not be turned away as busy by those data requests.
+        path = environ.get("PATH_INFO", "")
         return (environ.get("REQUEST_METHOD", "") in {"GET", "HEAD"} and
-                (environ.get("PATH_INFO", "") == "/" or
-                 environ.get("PATH_INFO", "").startswith("/static/")))
+                (path in _ENTRY_PAGES or path.startswith("/static/")))
 
     @staticmethod
     def parallel_read(environ):
         method = environ.get("REQUEST_METHOD", "")
         path = environ.get("PATH_INFO", "")
         return ((method in {"GET", "HEAD"} and
-                 (path == "/" or path.startswith("/static/"))) or
+                 (path in _ENTRY_PAGES or path.startswith("/static/"))) or
                 (method == "GET" and
                  (path == "/api/quote" or path in _CACHED_PUBLIC_READS)))
 

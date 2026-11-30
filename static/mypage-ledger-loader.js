@@ -125,6 +125,23 @@
     });pane.appendChild(item);
     return item;
   }
+  var busyRetries=0,busyTimer=0;
+  function retryBusy(doc) {
+    // A short "server busy" reply (Retry-After: 1) can land in the warming
+    // frame while the home page loads its data. Reload the same shell a few
+    // times with growing pauses instead of leaving MyPage stuck on it.
+    try {
+      var text=doc&&doc.body?String(doc.body.textContent||'').slice(0,80):'';
+      if(text.indexOf('"server_busy"')<0||busyTimer||busyRetries>=5||!frame)return;
+      var target=frame;busyRetries+=1;
+      busyTimer=setTimeout(function(){
+        busyTimer=0;
+        if(target!==frame||!owner||owner!==account()||!frame.getAttribute('src'))return;
+        loaded=false;ready=false;hideFrame(frame);readyStage(frame,'busy_retry');
+        frame.setAttribute('src',frame.dataset.kbsrc);
+      },1200*busyRetries);
+    } catch(ignore) {}
+  }
   function markReady() {
     ready=false;
     hideFrame(frame);
@@ -133,9 +150,9 @@
       var child=frame.contentWindow,doc=frame.contentDocument,where=child.location;
       if(where.origin!==location.origin){readyStage(frame,'origin');return;}
       if(where.pathname!=='/kakeibo'){readyStage(frame,'path');return;}
-      if(!doc||doc.documentElement.getAttribute('data-kn-ledger-ready')!=='true'){readyStage(frame,'document');return;}
+      if(!doc||doc.documentElement.getAttribute('data-kn-ledger-ready')!=='true'){readyStage(frame,'document');retryBusy(doc);return;}
       if(typeof child.kkSetMyPageView!=='function'){readyStage(frame,'layout');return;}
-      ready=true;pane.classList.remove('mp-memo-warming');applyFrameView();
+      ready=true;busyRetries=0;pane.classList.remove('mp-memo-warming');applyFrameView();
     } catch(ignore) {readyStage(frame,'unreadable');}
   }
   function refreshVisible() {
