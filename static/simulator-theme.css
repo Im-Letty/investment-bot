@@ -231,3 +231,7 @@ body .val-input:focus {
     outline-color: Highlight;
   }
 }
+
+/* Site-wide card corners (matching MyPage): 22px cards, 16px inner boxes. */
+body .card {border-radius:22px}
+body :is(.sim-analysis,#g2sim-note) {border-radius:16px}
