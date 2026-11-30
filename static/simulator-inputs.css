@@ -183,44 +183,6 @@ body .card:has(> .sim-wide-input) > .row.sim-adjust-row input[type="range"] {
 }
 
 @media (max-width: 540px) {
-  body .result-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-
-  body .metric {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 10px 12px;
-    text-align: left;
-  }
-
-  body .metric .mlabel {
-    flex-shrink: 0;
-    margin-bottom: 0;
-  }
-
-  body .metric .mval {
-    flex: 1 1 0;
-    min-width: 0;
-    width: auto;
-    margin-inline: 0;
-    margin-left: auto;
-    text-align: right;
-  }
-
-  body .metric.sim-stacked-amount {
-    display: block;
-    text-align: left;
-  }
-
-  body .metric.sim-stacked-amount .mval {
-    width: 100%;
-    margin-top: 4px;
-  }
-
   body .row.sim-adjust-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 200px);
   }
