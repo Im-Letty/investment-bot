@@ -19,6 +19,8 @@ from news_copy_policy import MONEY_DISPLAY_INSTRUCTION, summary_bounds
 from daily_news_sources import collect_articles
 from official_news_sources import _safe_url as _official_url
 from official_mof_short_source import SCOPE as MOF_SHORT_SCOPE, SHORT_EVIDENCE, valid_short_mof_record
+from official_mof_feio_monthly_source import (SCOPE as FEIO_MONTHLY_SCOPE, EVIDENCE as FEIO_MONTHLY_EVIDENCE,
+                                               valid_feio_monthly_record)
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -522,8 +524,9 @@ def _official_articles(articles, window, now):
         except (TypeError, ValueError):
             raise GenerationError('invalid_official_article') from None
         evidence = _official_url(row.get('evidence_url'))
-        short = valid_short_mof_record(row)
-        marked_short = row.get('source_scope') == MOF_SHORT_SCOPE or SHORT_EVIDENCE in row
+        short = valid_short_mof_record(row) or valid_feio_monthly_record(row)
+        marked_short = (row.get('source_scope') in (MOF_SHORT_SCOPE, FEIO_MONTHLY_SCOPE)
+                        or SHORT_EVIDENCE in row or FEIO_MONTHLY_EVIDENCE in row)
         if (not isinstance(source, str) or source not in OFFICIAL_SOURCES or not url or not evidence
                 or urlsplit(url).hostname != OFFICIAL_SOURCES[source]
                 or urlsplit(evidence).hostname != OFFICIAL_SOURCES[source]

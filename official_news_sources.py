@@ -26,6 +26,7 @@ from daily_news_sources import (JST, _Document, _PinnedHTTPSAdapter, _public_ip,
 import official_fsa_source as fsa_source
 import official_cao_source as cao_source
 import official_mhlw_source as mhlw_source
+import official_mof_feio_monthly_source as feio_monthly
 from official_mof_short_source import (MOF_SUPPORTING_PDFS, SCOPE as MOF_SHORT_SCOPE, SHORT_EVIDENCE,
                                      content_proof_sha256, short_body_details, valid_short_mof_record)
 
@@ -782,6 +783,99 @@ def _mof_feio_quarter_publication(document, heading, body_node, body, item, orig
     return result
 
 
+def _mof_feio_monthly_record(document, main, headings, body_node, body, item, original, final,
+                             now, since, observed_at, payload_size, deadline):
+    """Verify the one-sentence monthly FEIO release; never a generic short page.
+
+    Visible issuer/dateline/heading, the dated URL, the period in the title and
+    in the sentence, and an independent dated official archive entry must all
+    agree. The operation period is separate from the publication day, and the
+    feed delivery clock is not an original release clock.
+    """
+    path = feio_monthly.PATH.fullmatch(urlsplit(original).path)
+    period = feio_monthly.title_period(item.get("title", ""))
+    if (not path or period is None or original != final or item.get("source") != "財務省"
+            or len(headings) != 1 or not _visible_subtree(headings[0])
+            or _compact(_body_text(headings[0])) != _compact(item.get("title", ""))
+            or not _in_window(item, now, since)
+            or not type(observed_at) in (int, float) or not math.isfinite(observed_at)):
+        return None
+    try:
+        day = date(int(path[1]), int(path[2]), int(path[3]))
+    except ValueError:
+        return None
+    details = feio_monthly.body_details(body)
+    if (day.isoformat() != item["published_date"] or details is None
+            or (details["period_start"], details["period_end"]) != (period[0].isoformat(), period[1].isoformat())
+            or not feio_monthly.period_is_plausible(period[0], period[1], day)):
+        return None
+    mains = [node for node in document.nodes if node.tag == "main" and node.attrs.get("id") == "main"]
+    bodies = [node for node in document.nodes if "unique-block" in node.attrs.get("class", "").split()
+              and _descends(node, main)]
+    section = body_node.parent
+    if (len(mains) != 1 or mains[0] is not main or not _visible_content(main) or bodies != [body_node]
+            or not _visible_subtree(body_node) or section.tag != "section"
+            or "content-section" not in section.attrs.get("class", "").split()
+            or any(node.tag not in ("div", "p", "span", "br", "strong", "b") for node in document.nodes
+                   if _descends(node, body_node))):
+        return None
+    if any(isinstance(node, str) and node.strip() for node in section.children):
+        return None
+    siblings = [node for node in section.children if not isinstance(node, str)]
+    if len(siblings) < 4 or siblings[3] is not body_node:
+        return None
+    dateline, publisher, title = siblings[:3]
+    if (any(node.tag != "p" or "text-right" not in node.attrs.get("class", "").split()
+            for node in (dateline, publisher)) or _compact(_body_text(publisher)) != "財務省"
+            or title.tag != "h2" or _compact(_body_text(title)) != _compact(_body_text(headings[0]))
+            or not all(_visible_subtree(node) for node in (dateline, publisher, title))
+            or any(node.tag != "aside" or "contact-box" not in node.attrs.get("class", "").split()
+                   for node in siblings[4:])):
+        return None
+    match = re.fullmatch(_JAPANESE_DATE, _compact(_body_text(dateline)))
+    published = _japanese_day(match) if match else None
+    if published != day:
+        return None
+    publication = {"published_date": day.isoformat(), "published_at": None, "publication_precision": "day"}
+    if not _in_window(publication, now, since):
+        return None
+    metadata = [_publication(node.attrs.get("content", "")) for node in document.nodes
+                if node.tag == "meta" and (node.attrs.get("property") or node.attrs.get("name") or "").lower() == "date"]
+    page_date = _agree(metadata) if metadata else None
+    if metadata and (page_date is None or page_date["publication_precision"] != "day"
+                     or date.fromisoformat(page_date["published_date"]) > day):
+        return None
+    canonical = [node.attrs.get("href") for node in document.nodes if node.tag == "link"
+                 and "canonical" in node.attrs.get("rel", "").lower().split()]
+    declared = [node.attrs.get("content") for node in document.nodes if node.tag == "meta"
+                and node.attrs.get("property", "").lower() == "og:url"]
+    if canonical != [original] or declared != [original]:
+        return None
+    archive_url = f"https://www.mof.go.jp/public_relations/whats_new/{day:%Y%m}.html"
+    deadline = time.monotonic() + COLLECTION_SECONDS if deadline is None else deadline
+    payload, archive_final = _download(archive_url, deadline, max_bytes=MAX_BYTES - payload_size,
+                                       publication_archive=True)
+    if archive_final != archive_url:
+        raise ValueError("unapproved_redirect")
+    if not isinstance(payload, bytes) or payload_size + len(payload) > MAX_BYTES:
+        raise ValueError("source_size_limit")
+    evidence = _mof_archive_entry(payload, archive_url, item, category="international")
+    if evidence is None:
+        return None
+    body_hash = sha256(body.encode("utf-8")).hexdigest()
+    proof = {"version": 1, "title_sha256": sha256(item["title"].encode("utf-8")).hexdigest(),
+             "body_sha256": body_hash, "published_date": day.isoformat(), "publication_precision": "day",
+             "canonical_url": original, **details}
+    proof["verified_content_sha256"] = feio_monthly.content_proof_sha256(proof)
+    record = {"source": "財務省", "title": item["title"], "url": original, "evidence_url": final,
+              "body": body, "body_sha256": body_hash, "observed_at": observed_at, **publication,
+              "source_scope": feio_monthly.SCOPE, "publication_evidence": evidence,
+              feio_monthly.EVIDENCE: proof}
+    if page_date is not None:
+        record["page_metadata_date"] = page_date["published_date"]
+    return record if feio_monthly.valid_feio_monthly_record(record) else None
+
+
 def _mof_exchange_assets_record(document, main, headings, item, original, final,
                                 now, since, observed_at, payload_size, deadline):
     """Bind one dated annual workbook to its original official release index.
@@ -961,6 +1055,7 @@ def _record(item, original, final, body, publication, observed_at, now, since):
 
 valid_cao_record = cao_source.valid_cao_record
 valid_mhlw_record = mhlw_source.valid_mhlw_record
+valid_feio_monthly_record = feio_monthly.valid_feio_monthly_record
 
 
 def valid_fsa_record(value):
@@ -1160,6 +1255,9 @@ def _extract_article(payload, item, final_url, now, since, *, observed_at, deadl
         r"/policy/international_policy/reference/balance_of_payments/preliminary/pg[12]\d{3}(?:0[1-9]|1[0-2])\.htm",
         urlsplit(final).path) else frozenset())
     body = _body_text(body_node, excluded_classes=boj_nonbody_classes, excluded_tags=nonbody_tags)
+    if host == 'www.mof.go.jp' and feio_monthly.PATH.fullmatch(urlsplit(original).path):
+        return _mof_feio_monthly_record(document, main, headings, body_node, body, item, original, final,
+                                        now, since, observed_at, len(payload), deadline)
     if host == 'www.mof.go.jp' and len(body) < MIN_BODY_CHARS:
         return _short_mof_record(document, main, headings, body_node, body, item, original, final,
                                  now, since, observed_at)
