@@ -1,0 +1,19 @@
+{
+  "code": "2053",
+  "observed_at_jst": "2026-11-30T13:43:16.982014+09:00",
+  "official_programme_url": "https://www.chubushiryo.co.jp/ir/retail_investors.html",
+  "facts": [
+    "9月末は500〜999株で米3kg、1,000株以上で5kg。11月中旬のお届け時期。",
+    "3月末は500〜999株でQUOカード1,000円分、1,000株以上は2,000円分。1,000株以上を1年以上継続保有する区分は3,000円分。3月末・9月末の名簿で同一番号が連続3回以上、各回1,000株以上。6月下旬のお届け時期。"
+  ],
+  "exchange_document": {
+    "url": "https://www2.jpx.co.jp/disc/20530/140120261029559630.pdf",
+    "observed_at_jst": "2026-11-30T14:48:05+09:00",
+    "sha256": "94f03d37722079dd6d6c340da1386c0f44fca08aceb29efe9e147c295475a2f7",
+    "visual_checked_pdf_page": 9,
+    "slide": 17
+  },
+  "newsletter_sha256": "5a034391ba84f90a00ef8aa2b12e4d817e8bbbe73ca3d87e34a68ad073bd1ee7",
+  "newsletter_url": "https://www.chubushiryo.co.jp/news/pdf/2026.11.30_80.2Qkabutsuu.pdf",
+  "newsletter_observed_at_jst": "2026-11-30T16:50:13+09:00"
+}
