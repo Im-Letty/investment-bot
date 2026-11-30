@@ -622,6 +622,45 @@ class IntradayTests(unittest.TestCase):
         self.preflight.assert_not_called()
         self.generator.assert_not_called()
 
+    def _partial(self, rows, errors=("body_or_date_unverified",), status="collected_partial"):
+        cache = Cache(rows)
+        original = cache.snapshot
+        first = next(iter(OFFICIAL_NEWS_SOURCES))
+
+        def snapshot(now):
+            value = original(now)
+            value["source_status"][first] = {"feed_status": "ok", "status": status,
+                                             "errors": list(errors)}
+            return value
+        cache.snapshot = snapshot
+        return cache
+
+    def test_one_unverified_page_no_longer_stops_verified_articles(self):
+        result = self.job(cache=self._partial([source()]), check_only=True)
+        self.assertEqual(result["status"], "ready")
+        self.assertTrue(result["source_partial"])
+        self.assertFalse(result["source_health_verified"])
+        self.assertEqual(result["eligible_count"], 1)
+
+    def test_partial_sources_never_claim_there_was_no_new_release(self):
+        result = self.job(cache=self._partial([]), check_only=True)
+        self.assertEqual(result["status"], "source_unavailable")
+        self.assertTrue(result["eligibility_checked"])
+        self.assertFalse(result["source_health_verified"])
+        self.generator.assert_not_called()
+
+    def test_network_or_other_partial_errors_still_stop_the_run(self):
+        for errors, status in ((("timeout",), "collected_partial"),
+                               (("body_or_date_unverified", "timeout"), "collected_partial"),
+                               ((), "collected_partial"),
+                               (("body_or_date_unverified",), "fetch_incomplete"),
+                               (("body_or_date_unverified",), "articles_unavailable")):
+            with self.subTest(errors=errors, status=status):
+                result = self.job(cache=self._partial([source()], errors, status), check_only=True)
+                self.assertEqual(result["status"], "source_unavailable")
+                self.assertNotIn("source_partial", result)
+        self.generator.assert_not_called()
+
     def test_operational_observations_are_only_bounded_owned_counts(self):
         self.cache = Cache([])
         self.cache.safe_observations = lambda: {
