@@ -17,6 +17,7 @@ from news_cache import OFFICIAL_NEWS_SOURCES, _validated_digest, load_reviewed_d
 from official_news_cache import MAX_READ_SECONDS, OfficialNewsCache, _article, _diagnostics as source_diagnostics
 from website_news import collect_website_sources
 from official_boj_facts import valid_policy_fact_record
+from official_mof_feio_monthly_source import EVIDENCE as FEIO_MONTHLY_EVIDENCE, valid_feio_monthly_record
 from news_review_diagnostics import safe_editorial_review_diagnostics
 
 PREFIX = "intraday-news/v1"
@@ -170,6 +171,9 @@ def importance(row):
         return None
     if row.get('source') == '日本銀行':
         return 'monetary_policy' if valid_policy_fact_record(row) else None
+    if valid_feio_monthly_record(row):
+        # An actual intervention amount is a policy result; "0円" is routine.
+        return 'fiscal_policy' if row[FEIO_MONTHLY_EVIDENCE]['amount_yen'] > 0 else None
     for category, pattern in _THEMES:
         if not pattern.search(title + "\n" + body) or not pattern.search(body):
             continue
@@ -216,7 +220,11 @@ def _usable_partial_snapshot(snapshot, now):
         status, errors = rows[name].get("status"), rows[name].get("errors", [])
         if status in ("collected", "no_matching_candidates") and errors == []:
             continue
-        if (status == "collected_partial" and isinstance(errors, list) and errors
+        # "articles_unavailable" (every listed page was read but none could be
+        # verified) is tolerated for the same reason as a partial source: the
+        # unverified pages never enter the snapshot, and the per-source status
+        # stays in the report so a layout change is still visible.
+        if (status in ("collected_partial", "articles_unavailable") and isinstance(errors, list) and errors
                 and all(error in _UNVERIFIED_ONLY for error in errors)):
             partial = True
             continue

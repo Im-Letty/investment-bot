@@ -642,6 +642,23 @@ class IntradayTests(unittest.TestCase):
         self.assertFalse(result["source_health_verified"])
         self.assertEqual(result["eligible_count"], 1)
 
+    def test_a_source_whose_only_page_was_unverified_no_longer_stops_the_run(self):
+        # Real case: the only MOF candidate was a short monthly page that no
+        # handler could verify, so the source had zero accepted articles.
+        result = self.job(cache=self._partial([source()], status="articles_unavailable"), check_only=True)
+        self.assertEqual(result["status"], "ready")
+        self.assertTrue(result["source_partial"])
+        self.assertFalse(result["source_health_verified"])
+        self.assertEqual(result["eligible_count"], 1)
+        first = next(iter(OFFICIAL_NEWS_SOURCES))
+        self.assertEqual(result["source_status"][first]["status"], "articles_unavailable")
+        self.assertEqual(result["source_status"][first]["errors"], ["body_or_date_unverified"])
+
+    def test_unverified_only_source_never_claims_there_was_no_new_release(self):
+        result = self.job(cache=self._partial([], status="articles_unavailable"), check_only=True)
+        self.assertEqual(result["status"], "source_unavailable")
+        self.generator.assert_not_called()
+
     def test_partial_sources_never_claim_there_was_no_new_release(self):
         result = self.job(cache=self._partial([]), check_only=True)
         self.assertEqual(result["status"], "source_unavailable")
@@ -654,7 +671,9 @@ class IntradayTests(unittest.TestCase):
                                (("body_or_date_unverified", "timeout"), "collected_partial"),
                                ((), "collected_partial"),
                                (("body_or_date_unverified",), "fetch_incomplete"),
-                               (("body_or_date_unverified",), "articles_unavailable")):
+                               (("timeout",), "articles_unavailable"),
+                               (("body_or_date_unverified", "timeout"), "articles_unavailable"),
+                               ((), "articles_unavailable")):
             with self.subTest(errors=errors, status=status):
                 result = self.job(cache=self._partial([source()], errors, status), check_only=True)
                 self.assertEqual(result["status"], "source_unavailable")
