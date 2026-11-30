@@ -129,6 +129,15 @@ EDITORIAL_READABILITY += ('原文の意味と一致する場合の説明例：'
     + '、'.join(f'{term}（{meaning}）' for term, meaning in EXPLANATION_HELP.items())
     + '。地域の原名はこの形で残します。不要な一般語は日常語だけにし、これらの説明から今回の実施内容や効果を足しません。\n')
 
+# Final self-check for the independent readability review. It adds no facts and
+# relaxes no rule; it only asks the writer to reread each text as the reviewer will.
+EDITORIAL_READABILITY += (
+    '返す前の読みやすさ確認：全体と各詳細を、それぞれ初めて読む中学生の目で一文ずつ読み直します。'
+    '一文に要点が二つ以上あれば句点で分け、主語が前の文と変わる所は主語を書き直します。'
+    '説明なしに残った専門語・略語・長い正式名があれば、日常語に言い換えるか、決まった形で説明します。'
+    '数字は核心の理解に必要なものだけにし、全体と詳細で同じ文や同じ数字を言い直しません。'
+    '読みやすくするために、事実・条件・確度・担当者を変えたり、足したりしません。\n')
+
 # Derive the upfront copy instructions from the exact local guard vocabulary.
 # This constant never incorporates source text, model output or review issues.
 FIXED_COPY_RULES = (
