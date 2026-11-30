@@ -2673,6 +2673,68 @@
           "schedules": []
         }
       ]
+    },
+    {
+      "code": "2009",
+      "symbol": "2009.T",
+      "name": "鳥越製粉",
+      "category": "食品",
+      "versions": [
+        {
+          "id": "combined-programme-20261130",
+          "status": "active",
+          "effective_from": null,
+          "effective_until": null,
+          "announced_on": null,
+          "verified_on": "2026-11-30",
+          "source": {
+            "kind": "issuer_primary",
+            "url": "https://www.the-torigoe.co.jp/ir/privilege",
+            "title": "鳥越製粉 公式株主優待",
+            "security_code": "2009",
+            "issuer_name": "鳥越製粉",
+            "evidence_kind": "primary_page_observation_note",
+            "observed_at": "2026-11-30T03:14:35.269338+09:00",
+            "evidence_path": "evidence/reviewed-2009-observation-note-20261130.json",
+            "evidence_sha256": "caf116721c0ff8d8fea087fe02762bf246f879b6cc43bc1a598f0ee4f06e99d7"
+          },
+          "review": {
+            "status": "reviewed",
+            "reviewed_by": "official-source-cross-check",
+            "issuer_identity": true,
+            "programme_status": true,
+            "eligibility": true,
+            "future_changes": true,
+            "all_future_amendments_verified_absent": false
+          },
+          "period": "基準日は毎年12月31日と6月30日。6月分は2025年6月30日から適用。",
+          "conditions": "どちらも500株以上（1単元100株）。12月分に継続保有条件はなく、6月分には3年以上の継続保有条件があります。",
+          "use": "12月分は特製そうめん1箱。6月分は久留米ラーメン1箱。",
+          "delivery": "12月分は4月中、6月分は10月中に発送予定。到着日は未確認。",
+          "grant_summary": "12月分は4月中、6月分は10月中に発送予定。",
+          "tiers": [
+            {
+              "id": "december",
+              "shares_min": 500,
+              "shares_max": null,
+              "holding_months_min": 0,
+              "holding_requirement": "12月末基準・継続保有条件なし",
+              "reward": "特製そうめん1箱",
+              "conditions": "毎年4月中に発送予定。"
+            },
+            {
+              "id": "june",
+              "shares_min": 500,
+              "shares_max": null,
+              "holding_months_min": 36,
+              "holding_requirement": "6月末基準・3年以上の継続保有",
+              "reward": "久留米ラーメン1箱",
+              "conditions": "6月末・12月末の株主名簿等で同一株主番号が連続7回以上。各回の株数条件の明文は未確認。毎年10月中に発送予定。"
+            }
+          ],
+          "schedules": []
+        }
+      ]
     }
   ]
 }
