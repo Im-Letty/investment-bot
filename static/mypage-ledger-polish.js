@@ -112,11 +112,11 @@
       if (style) style.remove();
       return;
     }
-    // Points in a 400 × 110 drawing. The line ends at x = END so the glowing dot can sit
-    // exactly on its tip without its glow being cut off at the card edge.
+    // Points in a 400 × 110 drawing. The line runs to the right edge of the card (x = END),
+    // and the glowing dot climbs all the way to that edge.
     // Height: each saved asset climbs by its share of the total, mixed with an even
     // climb, so the line always rises to the right (no flat stretches).
-    var END = 386;
+    var END = 400;
     var top = 0.18 + 0.8 * progress / 100;        // share of the height the line reaches
     var points = [[0, 104]], running = 0, count = amounts.length;
     amounts.forEach(function (value, index) {
@@ -151,7 +151,7 @@
     for (var step = 0; step <= 100; step += 5) {
       var x = END * step / 100, best = samples[0];
       samples.forEach(function (point) { if (Math.abs(point[0] - x) < Math.abs(best[0] - x)) best = point; });
-      frames += step + '%{--kk-dx:' + Math.max(1.5, best[0] / 4).toFixed(1) + '%;--kk-dy:' + (best[1] / 110).toFixed(3) + '}';
+      frames += step + '%{--kk-dx:' + Math.min(98.6, Math.max(1.5, best[0] / 4)).toFixed(1) + '%;--kk-dy:' + (best[1] / 110).toFixed(3) + '}';
     }
     if (!style) {
       style = doc.createElement('style');
