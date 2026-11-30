@@ -266,6 +266,25 @@ body.kn-ledger-paper .kk-input-note {margin:0 0 16px}
 body.kn-ledger-paper .kk-entry-date {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;margin:0 0 16px}
 body.kn-ledger-paper .kk-entry-date .kk-entry-label {margin:0}
 body.kn-ledger-paper .kk-entry-date .kk-entry-error {grid-column:1/-1}
+/* Input form: date and category sit side by side as two boxes; everything else spans the full width. */
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:start;
+}
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form > *,
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form > :is(#form-inc,#form-exp,#form-inv) > * {grid-column:1/-1}
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form > :is(#form-inc,#form-exp,#form-inv) {display:contents}
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form > .kk-entry-date {display:block;grid-column:1;grid-row:span 2;margin:0}
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form > .kk-entry-date .kk-entry-label,
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form > :is(#form-inc,#form-exp,#form-inv) > .kk-entry-label:first-child {margin:0 0 4px}
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form > :is(#form-inc,#form-exp,#form-inv) > .kk-entry-label:first-child {grid-column:2}
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form > :is(#form-inc,#form-exp,#form-inv) > .kk-category-picker {display:contents}
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form .kk-category-picker > .kk-category-toggle {grid-column:2;box-sizing:border-box;width:100%}
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form .kk-category-picker > .kk-category-toggle .kk-category-icon {display:none}
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form .kk-category-picker > :not(.kk-category-toggle) {grid-column:1/-1}
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form #kkEntryDate {
+  box-sizing:border-box;width:100%;min-height:52px;padding:0 14px!important;
+  border:1px solid var(--kn-ledger-line)!important;border-radius:12px!important;background:var(--kn-ledger-paper)!important;
+}
 body.kn-ledger-paper .kk-monthly-form #kkEntryDate {
   font-variant-numeric:tabular-nums;
 }
