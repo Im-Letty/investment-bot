@@ -375,13 +375,19 @@ body.kn-ledger-letter.kn-ledger-paper[data-kk-mypage-view="ledger"] #tab-home > 
   border:1px solid var(--kn-ledger-line);
   border-radius:16px;
 }
+/* The expense breakdown card uses the same card shape as the trend card above it. */
+body.kn-ledger-letter.kn-ledger-paper[data-kk-mypage-view="ledger"] #tab-dashboard > .kk-expense-breakdown {
+  padding:clamp(14px,3vw,24px);
+  border:1px solid var(--kn-ledger-line);
+  border-radius:16px;
+}
 /* Let the MyPage backdrop show through the embedded document and summaries. */
 html:has(> body.kn-ledger-embedded[data-kk-mypage-view]),
 body.kn-ledger-paper.kn-ledger-embedded[data-kk-mypage-view] {
   background:transparent!important;
 }
 
-body.kn-ledger-letter.kn-ledger-paper.kn-ledger-embedded[data-kk-mypage-view="ledger"] #tab-home > :is(.kk-paper-overview,.kk-home-trend) {
+body.kn-ledger-letter.kn-ledger-paper.kn-ledger-embedded[data-kk-mypage-view="ledger"] :is(#tab-home > :is(.kk-paper-overview,.kk-home-trend),#tab-dashboard > .kk-expense-breakdown) {
   background:color-mix(in srgb,var(--kn-ledger-paper) 30%,transparent);
 }
 
