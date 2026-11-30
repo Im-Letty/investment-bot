@@ -337,8 +337,8 @@ class PrivateJobTests(unittest.TestCase):
         self.assertEqual((report["status"], report["success"]), ("source_unavailable", False))
         # A manifest made before FSA was added is incomplete for that source;
         # retain its diagnostics and explicitly report the unobserved source.
-        expected = {**rows, "金融庁": {
-            "feed_status": "not_completed", "status": "fetch_incomplete", "errors": []}}
+        unobserved = {"feed_status": "not_completed", "status": "fetch_incomplete", "errors": []}
+        expected = {**rows, "金融庁": dict(unobserved), "内閣府": dict(unobserved)}
         self.assertEqual(result["source_status"], expected)
         self.assertEqual(report["source_status"], expected)
         self.assertEqual(report["source_article_count"], 0)
@@ -826,6 +826,7 @@ class SafeResultTests(unittest.TestCase):
                 "errors": ["body_or_date_unverified", "supporting_pdf_identity_mismatch"]},
             "日本銀行": {"feed_status": "ok", "status": "collected", "errors": []},
             "金融庁": {"feed_status": "not_completed", "status": "fetch_incomplete", "errors": []},
+            "内閣府": {"feed_status": "not_completed", "status": "fetch_incomplete", "errors": []},
         }
         manifest = {"articles": [], "source_status": rows, "body": secrets[3], "api_key": secrets[0]}
         result = job._outcome("source_unavailable", "2026-10-06", manifest=manifest)

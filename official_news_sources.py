@@ -24,6 +24,7 @@ import requests
 from daily_news_sources import (JST, _Document, _PinnedHTTPSAdapter, _public_ip,
                                 _parallel, _jsonld)
 import official_fsa_source as fsa_source
+import official_cao_source as cao_source
 from official_mof_short_source import (MOF_SUPPORTING_PDFS, SCOPE as MOF_SHORT_SCOPE, SHORT_EVIDENCE,
                                      content_proof_sha256, short_body_details, valid_short_mof_record)
 
@@ -32,9 +33,10 @@ FEEDS = {
     "財務省": "https://www.mof.go.jp/news.rss",
     "日本銀行": "https://www.boj.or.jp/rss/whatsnew.xml",
     "金融庁": fsa_source.FEED_URL,
+    "内閣府": cao_source.FEED_URL,
 }
 HOSTS = {"www.stat.go.jp": "総務省統計局", "www.mof.go.jp": "財務省", "www.boj.or.jp": "日本銀行",
-         "www.fsa.go.jp": "金融庁"}
+         "www.fsa.go.jp": "金融庁", cao_source.FEED_HOST: "内閣府", cao_source.ARTICLE_HOST: "内閣府"}
 MAX_BYTES = 2_000_000
 MAX_BODY_CHARS = 30_000
 # Official statistical points can be shorter than a newspaper article (the
@@ -64,6 +66,8 @@ _JAPANESE_DATE = r"(?:(\d{4})年|令和(元|\d+)年)(\d{1,2})月(\d{1,2})日"
 def _article_path(host, path):
     if host == "www.fsa.go.jp":
         return fsa_source.article_path(path)
+    if host == cao_source.ARTICLE_HOST:
+        return cao_source.article_path(path)
     if host == "www.boj.or.jp":
         return bool(re.fullmatch(r"/mopo/mpmdeci/(?:state_\d{4}/k\d{6}[a-z]?\.html?|mpr_\d{4}/k\d{6}[a-z]?\.pdf)", path))
     if host == "www.stat.go.jp":
@@ -174,6 +178,7 @@ def _download(url, deadline, *, max_bytes=None, supporting_pdf=False, publicatio
                                          allow_publication_archive=publication_archive,
                                          allow_mof_exchange_assets_workbook=mof_exchange_assets_workbook)
                     if (hop == MAX_REDIRECTS or not redirect or urlsplit(redirect).hostname != host
+                            or host == cao_source.ARTICLE_HOST
                             or (supporting_url is not None and redirect != supporting_url)
                             or (archive_url is not None and redirect != archive_url)
                             or (workbook_url is not None and redirect != workbook_url)):
@@ -183,7 +188,8 @@ def _download(url, deadline, *, max_bytes=None, supporting_pdf=False, publicatio
                 if response.status_code != 200:
                     raise ValueError("source_unavailable")
                 mime = response.headers.get("Content-Type", "").split(";", 1)[0].lower().strip()
-                is_pdf = (host == "www.boj.or.jp" and urlsplit(current).path.endswith(".pdf")) or supporting_url is not None
+                is_pdf = ((host in ("www.boj.or.jp", cao_source.ARTICLE_HOST) and urlsplit(current).path.endswith(".pdf"))
+                          or supporting_url is not None)
                 expected = ({"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
                             if workbook_url else {"application/pdf"} if is_pdf else {"text/html", "application/xhtml+xml"} if archive_url else {
                     "text/html", "application/xhtml+xml", "application/xml", "text/xml",
@@ -318,18 +324,23 @@ def _feed_items(payload, feed_url, now, since):
         dates = ["".join(element.itertext()) for key in ("pubDate", "date", "published")
                  for element in fields.get(key, [])]
         host = urlsplit(feed_url).hostname
-        publication = _agree([(fsa_source.feed_publication(value) if host == "www.fsa.go.jp"
-                               else _publication(value)) for value in dates])
+        article_host = cao_source.ARTICLE_HOST if host == cao_source.FEED_HOST else host
+        feed_reader = (fsa_source.feed_publication if host == "www.fsa.go.jp"
+                       else cao_source.feed_publication if host == cao_source.FEED_HOST else _publication)
+        publication = _agree([feed_reader(value) for value in dates])
         topic = {"www.stat.go.jp": _STATS_TOPIC, "www.mof.go.jp": _MOF_TOPIC,
                  "www.boj.or.jp": _BOJ_TOPIC}.get(host)
         topic_matches = (fsa_source.eligible_title(title) if host == "www.fsa.go.jp"
+                         else cao_source.eligible_title(title) if host == cao_source.FEED_HOST
                          else topic is not None and topic.search(title))
-        if (not url or urlsplit(url).hostname != host or not _article_path(host, urlsplit(url).path)
+        if (not url or urlsplit(url).hostname != article_host
+                or not _article_path(article_host, urlsplit(url).path)
+                or host == cao_source.FEED_HOST and urlsplit(url).path != cao_source.INDEX_PATH
                 or not title or len(title) > 1000 or _EXCLUDED_TITLE.search(title)
                 or not topic_matches
                 or not publication or not _in_window(publication, now, since)):
             continue
-        items.append({"source": HOSTS[host], "title": title, "url": url, **publication})
+        items.append({"source": HOSTS[article_host], "title": title, "url": url, **publication})
     return items
 
 
@@ -930,6 +941,9 @@ def _record(item, original, final, body, publication, observed_at, now, since):
             "observed_at": observed_at}
 
 
+valid_cao_record = cao_source.valid_cao_record
+
+
 def valid_fsa_record(value):
     """Only the verified, date-only FSA HTML adapter record enters AI/storage."""
     if not isinstance(value, dict):
@@ -1071,6 +1085,12 @@ def _extract_article(payload, item, final_url, now, since, *, observed_at, deadl
             publication = _agree([item, _boj_publication(body[:600])])
             return _record(item, original, final, body, publication, observed_at, now, since)
     document = _Document(_decode(payload))
+    if host == cao_source.ARTICLE_HOST:
+        if urlsplit(final).path != cao_source.INDEX_PATH:
+            return None
+        return cao_source.extract_cao_article(
+            document, item, original, final, now, since, observed_at, deadline,
+            _download, lambda data, until: _pdf_text(data, until, allow_empty_password_pdf=True))
     if host == "www.fsa.go.jp":
         record = fsa_source.extract_fsa_article(document, item, original, final, now, since, observed_at)
         if record is not None:

@@ -353,6 +353,7 @@ class OfficialSourceTests(unittest.TestCase):
                     sources.FEEDS['財務省']: feed([rss_item(MOF_URL, '財務大臣の記者会見', 'Fri, 02 Oct 2026 19:30:00 +0900')]),
                     sources.FEEDS['日本銀行']: feed([]),
                     sources.FEEDS['金融庁']: feed([]),
+                    sources.FEEDS['内閣府']: feed([], rdf=True),
                     STAT_URL: stat_html(), MOF_URL: mof_html()}
         def download(url, deadline):
             self.assertIn(url, fixtures)
@@ -361,7 +362,7 @@ class OfficialSourceTests(unittest.TestCase):
                 patch.object(sources.time, 'time', return_value=NOW.timestamp() + 11):
             records = sources.collect_official_articles(NOW)
         self.assertEqual(len(records), 2)
-        self.assertEqual(get.call_count, 6)
+        self.assertEqual(get.call_count, 7)
         self.assertEqual({row['source'] for row in records}, {'総務省統計局', '財務省'})
         self.assertTrue(all(row['observed_at'] == NOW.timestamp() + 11 for row in records))
         self.assertTrue(all(row['body_verified_at'] == NOW.timestamp() + 11 for row in records))
