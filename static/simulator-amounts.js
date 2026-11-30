@@ -103,15 +103,9 @@
       fitTooltip(window.Chart.getChart(canvas));
     });
     document.querySelectorAll('.result-grid').forEach(function (grid) {
-      columns(grid, '.mval', 3, '--sim-result-columns');
-      grid.querySelectorAll('.metric').forEach(function (metric) {
-        var value = metric.querySelector('.mval'), label = metric.querySelector('.mlabel');
-        if (!value || !label || !metric.clientWidth) return;
-        var style = getComputedStyle(metric), text = natural(value);
-        var needed = text.width + natural(label).width + (parseFloat(style.columnGap) || 0);
-        metric.classList.toggle('sim-stacked-amount', needed + 2 > metric.clientWidth - padding(style));
-        fit(value);
-      });
+      // The three summary cards always stay side by side; amounts shrink to fit instead.
+      set(grid, '--sim-result-columns', '3');
+      grid.querySelectorAll('.metric .mval').forEach(fit);
     });
     document.querySelectorAll('.sim-analysis > div[style*="grid"]').forEach(function (grid) {
       columns(grid, '.sim-analysis-value', 2, '--sim-analysis-columns');
