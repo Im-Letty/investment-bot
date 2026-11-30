@@ -32,7 +32,7 @@ NEWS_FEEDS = {
     "ロイター米国株": "https://feeds.reuters.com/reuters/companyNews",
 }
 WEB_NEWS_SOURCES = ("NHK経済", "ロイター経済")
-OFFICIAL_NEWS_SOURCES = ("総務省統計局", "財務省", "日本銀行", "金融庁")
+OFFICIAL_NEWS_SOURCES = ("総務省統計局", "財務省", "日本銀行", "金融庁", "内閣府")
 PUBLISHED_NEWS_SOURCES = WEB_NEWS_SOURCES + OFFICIAL_NEWS_SOURCES
 
 
@@ -287,7 +287,8 @@ def _official_ref(ref, window):
     if not isinstance(source, str):
         return None
     expected_host = {"総務省統計局": "www.stat.go.jp", "財務省": "www.mof.go.jp",
-                     "日本銀行": "www.boj.or.jp", "金融庁": "www.fsa.go.jp"}.get(source)
+                     "日本銀行": "www.boj.or.jp", "金融庁": "www.fsa.go.jp",
+                     "内閣府": "www5.cao.go.jp"}.get(source)
     try:
         parsed = urlsplit(url or "")
         allowed_url = (parsed.scheme == "https" and parsed.hostname == expected_host
@@ -298,6 +299,9 @@ def _official_ref(ref, window):
         if source == "金融庁":
             from official_fsa_source import article_path, eligible_title
             allowed_url = allowed_url and article_path(parsed.path) and eligible_title(title)
+        if source == "内閣府":
+            from official_cao_source import eligible_title as cao_title, pdf_path_day
+            allowed_url = allowed_url and pdf_path_day(parsed.path) is not None and cao_title(title)
     except ValueError:
         return None
     if (not expected_host or not isinstance(title, str) or not title.strip() or len(title) > 1000
@@ -314,6 +318,10 @@ def _official_ref(ref, window):
         if published_day.isoformat() != ref["published_date"]:
             return None
     except (ValueError, TypeError):
+        return None
+    if source == "内閣府" and (ref.get("publication_precision") != "day"
+            or ref.get("published_at") is not None
+            or pdf_path_day(parsed.path) != published_day):
         return None
     if source == "金融庁" and (ref.get("publication_precision") != "day"
             or ref.get("published_at") is not None

@@ -29,8 +29,10 @@ def statuses(names=OFFICIAL_NEWS_SOURCES):
 
 
 class FsaPipelineTest(TestCase):
-    def test_four_fixed_sources_without_licensed_commercial_rss_change(self):
-        self.assertEqual(OFFICIAL_NEWS_SOURCES, ("総務省統計局", "財務省", "日本銀行", "金融庁"))
+    def test_five_fixed_sources_without_licensed_commercial_rss_change(self):
+        self.assertEqual(OFFICIAL_NEWS_SOURCES, ("総務省統計局", "財務省", "日本銀行", "金融庁", "内閣府"))
+        self.assertEqual(sources.FEEDS["内閣府"], "https://www.cao.go.jp/rss/news.rdf")
+        self.assertEqual(producer.OFFICIAL_SOURCES["内閣府"], "www5.cao.go.jp")
         self.assertEqual(sources.FEEDS["金融庁"], "https://www.fsa.go.jp/fsaNewsListAll_rss2.xml")
         self.assertEqual(producer.OFFICIAL_SOURCES["金融庁"], "www.fsa.go.jp")
 
@@ -109,6 +111,24 @@ class FsaPipelineTest(TestCase):
         with self.assertRaisesRegex(ValueError, "invalid_source_cache_article"):
             cache._article({**row, "attachments_verified": True}, NOW.timestamp())
 
+    def test_exact_legacy_four_is_read_but_cabinet_office_unknown_not_healthy(self):
+        storage = Storage()
+        diagnostics = statuses()
+        def collector(*args, **kwargs):
+            kwargs["diagnostics"].update(diagnostics)
+            return []
+        clock = lambda: NOW.timestamp()
+        cache.OfficialNewsCache(storage, collector, clock=clock).collect(NOW.timestamp())
+        key = next(key for key in storage.values if "/polls/" in key and key.endswith(".json"))
+        storage.values[key]["source_status"].pop("内閣府")
+        before = deepcopy(storage.values[key])
+        restored = cache.OfficialNewsCache(storage, Mock(), clock=clock).snapshot(NOW.timestamp())
+        self.assertEqual(storage.values[key], before)
+        self.assertEqual(restored["source_status"]["内閣府"]["feed_status"], "not_completed")
+        self.assertEqual(restored["source_status"]["内閣府"]["status"], "fetch_incomplete")
+        self.assertEqual(restored["source_cache_observations"]["legacy_four_source_polls"], 1)
+        self.assertFalse(healthy_empty_manifest({"articles": [], "source_status": restored["source_status"]}))
+
     def test_exact_legacy_three_is_read_but_fsa_unknown_not_healthy(self):
         storage = Storage()
         diagnostics = statuses()
@@ -120,6 +140,7 @@ class FsaPipelineTest(TestCase):
         current.collect(NOW.timestamp())
         key = next(key for key in storage.values if "/polls/" in key and key.endswith(".json"))
         storage.values[key]["source_status"].pop("金融庁")
+        storage.values[key]["source_status"].pop("内閣府")
         before = deepcopy(storage.values[key])
         restored = cache.OfficialNewsCache(storage, Mock(), clock=clock).snapshot(NOW.timestamp())
         self.assertEqual(storage.values[key], before)
@@ -157,6 +178,7 @@ class FsaPipelineTest(TestCase):
         cache.OfficialNewsCache(storage, collector, clock=clock).collect(NOW.timestamp())
         key = next(key for key in storage.values if "/polls/" in key and key.endswith(".json"))
         storage.values[key]["source_status"].pop("金融庁")
+        storage.values[key]["source_status"].pop("内閣府")
         before = deepcopy(storage.values)
         restored = cache.OfficialNewsCache(storage, Mock(), clock=clock).snapshot(NOW.timestamp())
         self.assertEqual(restored["articles"][0]["body"], row["body"])

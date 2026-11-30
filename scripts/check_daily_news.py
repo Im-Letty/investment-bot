@@ -22,7 +22,8 @@ PUBLICATION_STATES = frozenset(('starting', 'waiting', 'disabled', 'collecting',
     'generating', 'generation_failed', 'daily_limit', 'storage_unavailable',
     'cache_unavailable', 'unavailable', 'invalid_edition', 'configuration_unavailable'))
 OFFICIAL_SOURCE_HOSTS = {'総務省統計局': 'www.stat.go.jp', '財務省': 'www.mof.go.jp',
-                         '日本銀行': 'www.boj.or.jp', '金融庁': 'www.fsa.go.jp'}
+                         '日本銀行': 'www.boj.or.jp', '金融庁': 'www.fsa.go.jp',
+                         '内閣府': 'www5.cao.go.jp'}
 
 
 def valid_official_delivery(data, now):
@@ -123,6 +124,13 @@ def valid_official_delivery(data, now):
                         or re.search(r'予定|募集|入札|採用|調達|公募|開催|会議|会合|連絡会|議事|'
                                      r'パブリックコメント|意見募集|訂正|正誤表|更新しました|差替|差し替|取消|取り消し',
                                      ref['title'])):
+                    return False
+            if ref['source'] == '内閣府':
+                # Match the reviewed PDF adapter: dated path, month title, date-only.
+                cao_path = re.fullmatch(r'/keizai3/getsurei/(\d{4})/(\d{2})(\d{2})getsurei/main\.pdf', url.path)
+                if (not cao_path or ''.join(cao_path.groups()) != pubday.strftime('%Y%m%d')
+                        or ref['publication_precision'] != 'day' or ref['published_at'] is not None
+                        or not re.fullmatch(r'月例経済報告（(?:1[0-2]|[1-9])月）', ref['title'])):
                     return False
             route, stamp = ref['selection_route'], ref['published_at']
             if intraday and (route != 'intraday' or pubday != day.date()

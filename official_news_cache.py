@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from morning_news_window import JST, MAX_ARTICLES, _number, _verified_article
 from news_cache import OFFICIAL_NEWS_SOURCES
 from official_boj_facts import valid_policy_fact_record
-from official_news_sources import HOSTS, _article_path, _safe_url, valid_fsa_record
+from official_news_sources import HOSTS, _article_path, _safe_url, valid_cao_record, valid_fsa_record
 from official_mof_short_source import SCOPE as MOF_SHORT_SCOPE, SHORT_EVIDENCE, valid_short_mof_record
 
 PREFIX = "official-sources/v1"
@@ -44,6 +44,7 @@ _ERRORS = frozenset(("unapproved_source", "source_time_limit", "unapproved_redir
 _LEGACY_SOURCE_SCHEMAS = {
     frozenset(("総務省統計局", "財務省")): "legacy_two_source_polls",
     frozenset(("総務省統計局", "財務省", "日本銀行")): "legacy_three_source_polls",
+    frozenset(("総務省統計局", "財務省", "日本銀行", "金融庁")): "legacy_four_source_polls",
 }
 
 
@@ -91,7 +92,7 @@ def _diagnostics(value):
 
 
 def _stored_diagnostics(value):
-    """Accept canonical current rows or exact former two/three-source schemas.
+    """Accept canonical current rows or exact former two/three/four-source schemas.
 
     Legacy evidence never proves a newly enabled source was checked. Public
     snapshots fill missing status with the ordinary unavailable default.
@@ -120,6 +121,8 @@ def _article(value, now):
     if value.get('source') == '日本銀行' and not valid_policy_fact_record(value):
         raise ValueError("invalid_source_cache_article")
     if value.get('source') == '金融庁' and not valid_fsa_record(value):
+        raise ValueError("invalid_source_cache_article")
+    if value.get('source') == '内閣府' and not valid_cao_record(value):
         raise ValueError("invalid_source_cache_article")
     row = {field: deepcopy(value[field]) for field in _FIELDS if field in value}
     row["body"] = value["body"]
@@ -152,6 +155,7 @@ class OfficialNewsCache:
         self._versions, self._bodies, self._identities = {}, {}, {}
         self._claims = {}
         self._observations = {"legacy_two_source_polls": set(), "legacy_three_source_polls": set(),
+                              "legacy_four_source_polls": set(),
                               "concurrent_read_records": set()}
         self._read_deadline = self._monotonic_deadline = None
         self._active_read_diagnostics = None

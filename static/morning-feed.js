@@ -3,7 +3,7 @@
   'use strict';
   var newsCache={}, newsPending={}, newsTimers={}, newsAttempts={}, marketPending=null, marketRetry=null;
   var NEWS_TTL=120000, MAX_NEWS_AGE=900000, MAX_MARKET_AGE=7*86400000;
-  var officialSourceHosts={'総務省統計局':'www.stat.go.jp','財務省':'www.mof.go.jp','日本銀行':'www.boj.or.jp','金融庁':'www.fsa.go.jp'};
+  var officialSourceHosts={'総務省統計局':'www.stat.go.jp','財務省':'www.mof.go.jp','日本銀行':'www.boj.or.jp','金融庁':'www.fsa.go.jp','内閣府':'www5.cao.go.jp'};
   var shownLanguage=null, shownEdition=null, shownNews=null, shownState=null, newsLoadedAt={}, started=false;
   var initialNews=null, initialRead=false, publishedNews={}, publishedRead={}, newsPeriods={}, publishedFloors={}, updateObservations={};
   var copy={
@@ -84,6 +84,11 @@
     var url;try{url=new URL(item.url);}catch(_){return false;}
     if(url.protocol!=='https:'||url.hostname!==officialSourceHosts[item.source]||url.username||url.password||url.search||(url.port&&url.port!=='443'))return false;
     if(item.source==='日本銀行'&&!/^\/mopo\/mpmdeci\/(?:state_\d{4}\/k\d{6}[a-z]?\.html?|mpr_\d{4}\/k\d{6}[a-z]?\.pdf)$/.test(url.pathname))return false;
+    if(item.source==='内閣府'){
+      // Match the server's dated monthly-report PDF scope; the feed time is not an original time.
+      var caoPath=/^\/keizai3\/getsurei\/(\d{4})\/(\d{2})(\d{2})getsurei\/main\.pdf$/.exec(url.pathname);
+      if(!caoPath||caoPath[1]+caoPath[2]+caoPath[3]!==item.published_date.replace(/-/g,'')||item.publication_precision!=='day'||item.published_at!==null||typeof item.title!=='string'||!/^月例経済報告（(?:1[0-2]|[1-9])月）$/.test(item.title))return false;
+    }
     if(item.source==='金融庁'){
       // Match the server's HTML-only FSA scope. Its RSS delivery time is not
       // an original publication time, and the dated path must corroborate it.

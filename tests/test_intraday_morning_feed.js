@@ -229,6 +229,35 @@ function fsaPublication(options={}){
   return data;
 }
 
+function caoPublication(options={},override={}){
+  const data=publication({precise:false,headline:'内閣府の確認済み月例経済報告',...options});
+  const day=data.news[0].published_date.replace(/-/g,'');
+  const month=Number(day.slice(4,6));
+  changeRef(data,'source','内閣府');
+  changeRef(data,'title',override.title||'月例経済報告（'+month+'月）');
+  changeRef(data,'url',override.url||'https://www5.cao.go.jp/keizai3/getsurei/'+day.slice(0,4)+'/'+day.slice(4)+'getsurei/main.pdf');
+  return data;
+}
+
+test('Cabinet Office monthly report renders only with its dated PDF path, month title and date-only metadata',async()=>{
+  for(const kind of ['morning','intraday']){
+    const data=caoPublication({kind}),a=app();a.start();await a.reply(0,data);
+    assert.match(a.html(),/内閣府の確認済み月例経済報告/);
+    assert.match(a.html(),/>内閣府 ↗<\/a>/);
+    assert.doesNotMatch(a.html(),/ 00:00|1970/);
+  }
+  const day=publication({precise:false}).news[0].published_date.replace(/-/g,'');
+  for(const override of [
+    {url:'https://www5.cao.go.jp/keizai3/getsurei/getsurei-index.html'},
+    {url:'https://www5.cao.go.jp/keizai3/getsurei/'+day.slice(0,4)+'/'+day.slice(4)+'getsurei/other.pdf'},
+    {url:'https://www5.cao.go.jp/keizai3/getsurei/2020/0101getsurei/main.pdf'},
+    {url:'https://www.cao.go.jp/keizai3/getsurei/'+day.slice(0,4)+'/'+day.slice(4)+'getsurei/main.pdf'},
+    {title:'景気動向指数'}]){
+    const data=caoPublication({kind:'intraday'},override),a=app();a.start();await a.reply(0,data);
+    assert.doesNotMatch(a.html(),/内閣府の確認済み月例経済報告/);
+  }
+});
+
 test('reviewed FSA morning and intraday editions render from API and saved copy with real date-only metadata',async()=>{
   for(const kind of ['morning','intraday']){
     const data=fsaPublication({kind}),a=app();a.start();await a.reply(0,data);
