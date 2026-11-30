@@ -233,9 +233,9 @@ body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form .inp {
   min-height:48px;box-shadow:none;
 }
 body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form .submit-btn {
-  min-height:48px;margin-top:20px;padding:11px 14px;border:0;border-radius:10px;
-  background:var(--kn-ledger-button)!important;color:var(--kn-ledger-on-button,var(--kn-ledger-paper))!important;
-  font-size:calc(14px * var(--kn-ledger-scale,1));font-weight:500;
+  min-height:48px;margin-top:20px;padding:11px 14px;border:1px solid var(--kn-ledger-button);border-radius:12px;
+  background:transparent!important;color:var(--kn-ledger-button)!important;
+  font-size:calc(15px * var(--kn-ledger-scale,1));font-weight:700;
 }
 body.kn-ledger-letter.kn-ledger-paper .kk-home-trend {
   padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;margin-bottom:4px;
