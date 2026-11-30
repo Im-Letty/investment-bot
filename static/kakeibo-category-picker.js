@@ -113,9 +113,16 @@
     trigger.setAttribute('aria-expanded', 'false');
     if (focus) trigger.focus();
   }
+  // The list floats under the box (see kakeibo-layout.css), so tell it where the box ends.
+  function place() {
+    var form = typeof root.closest === 'function' ? root.closest('.kk-monthly-form') : null;
+    if (!form || !root.style || typeof root.style.setProperty !== 'function') return;
+    var box = trigger.getBoundingClientRect(), base = form.getBoundingClientRect();
+    root.style.setProperty('--kk-cat-top', Math.round(box.bottom - base.top + 8) + 'px');
+  }
   function choose(value) {
     if (value === '__kkadd__' && editor) {
-      choices.hidden = true; editor.hidden = false; categoryName.value = ''; errorReason = '';
+      choices.hidden = true; place(); editor.hidden = false; categoryName.value = ''; errorReason = '';
       categoryName.removeAttribute('aria-invalid'); syncEditor(); categoryName.focus(); return;
     }
     select.value = value;
@@ -191,6 +198,7 @@
   trigger.addEventListener('click', function () {
     if (!choices.hidden || editor && !editor.hidden) {close(false); return;}
     refresh();
+    place();
     choices.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
     var selected = buttons.find(function (button) {return button.getAttribute('aria-pressed') === 'true';});
