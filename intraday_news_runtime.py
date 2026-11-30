@@ -180,16 +180,48 @@ def importance(row):
     return None
 
 
-def _healthy_snapshot(snapshot, now):
+# A source whose feed was read but where some listed pages could not be
+# confirmed (body or date). Those pages never enter the snapshot, because every
+# snapshot article must already be body-verified, so the rest stays usable.
+_UNVERIFIED_ONLY = ("body_or_date_unverified",)
+
+
+def _fresh_rows(snapshot, now):
     if not isinstance(snapshot, dict) or snapshot.get("pending") is True:
-        return False
+        return None
     checked, rows = snapshot.get("last_checked_at"), snapshot.get("source_status")
-    return (_number(checked) and 0 <= now - checked <= FRESH_SECONDS
+    if not (_number(checked) and 0 <= now - checked <= FRESH_SECONDS
             and datetime.fromtimestamp(checked, JST).date() == datetime.fromtimestamp(now, JST).date()
             and isinstance(rows, dict) and set(OFFICIAL_NEWS_SOURCES).issubset(rows)
             and all(isinstance(rows[name], dict) and rows[name].get("feed_status") == "ok"
-                    and rows[name].get("status") in ("collected", "no_matching_candidates")
-                    and rows[name].get("errors", []) == [] for name in OFFICIAL_NEWS_SOURCES))
+                    for name in OFFICIAL_NEWS_SOURCES)):
+        return None
+    return rows
+
+
+def _healthy_snapshot(snapshot, now):
+    rows = _fresh_rows(snapshot, now)
+    return rows is not None and all(
+        rows[name].get("status") in ("collected", "no_matching_candidates")
+        and rows[name].get("errors", []) == [] for name in OFFICIAL_NEWS_SOURCES)
+
+
+def _usable_partial_snapshot(snapshot, now):
+    """Every feed was read; the only gaps are pages that failed verification."""
+    rows = _fresh_rows(snapshot, now)
+    if rows is None:
+        return False
+    partial = False
+    for name in OFFICIAL_NEWS_SOURCES:
+        status, errors = rows[name].get("status"), rows[name].get("errors", [])
+        if status in ("collected", "no_matching_candidates") and errors == []:
+            continue
+        if (status == "collected_partial" and isinstance(errors, list) and errors
+                and all(error in _UNVERIFIED_ONLY for error in errors)):
+            partial = True
+            continue
+        return False
+    return partial
 
 
 def _references(issue):
@@ -407,9 +439,16 @@ def run_job(storage, generator=None, *, cache=None, clock=time.time, preflight=N
         report["source_status"] = source_diagnostics(snapshot.get("source_status"))
         if snapshot.get("pending") is True:
             return outcome("source_pending")
+        partial_sources = False
         if not _healthy_snapshot(snapshot, now):
-            return outcome("source_unavailable")
-        report["source_health_verified"] = True
+            if not _usable_partial_snapshot(snapshot, now):
+                return outcome("source_unavailable")
+            # Continue with verified articles only. Without full health this
+            # run never claims that there was no new release.
+            partial_sources = True
+            report["source_partial"] = True
+        else:
+            report["source_health_verified"] = True
         phase("published_history")
         published = published_identities(storage, now, baseline_path=baseline_path)
         phase("source_validation")
@@ -435,7 +474,7 @@ def run_job(storage, generator=None, *, cache=None, clock=time.time, preflight=N
         report["eligibility_checked"] = True
         if chosen is None:
             phase("outcome")
-            return outcome()
+            return outcome("source_unavailable" if partial_sources else None)
         category, source = chosen
         report.update(eligible_count=1, source_article_count=1, source_date_counts={day: 1},
                       source_precision=source["publication_precision"], category=category,
