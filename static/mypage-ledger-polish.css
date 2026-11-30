@@ -291,3 +291,14 @@ html body.kn-ledger-letter #tab-assets #poEditor #poAssetKinds {
 html body.kn-ledger-letter #tab-assets .po-assets-group:has(#poAssetKinds:not([hidden])) {
   position:relative;z-index:5;
 }
+/* Household ledger cards use the same see-through ivory as the portfolio cards. */
+body.kn-ledger-paper.kn-ledger-embedded[data-kk-mypage-view="ledger"][data-kn-ledger-dark="true"] {
+  --portfolio-panel-ivory:#574937;
+}
+html body.kn-ledger-letter.kn-ledger-paper.kn-ledger-embedded[data-kk-mypage-view="ledger"] :is(#tab-home > :is(.kk-paper-overview,.kk-monthly-entry,.kk-home-trend),#tab-dashboard > .kk-expense-breakdown) {
+  --portfolio-panel-tint:color-mix(in srgb,var(--portfolio-panel-ivory,#fffaf0) 88%,var(--kn-ledger-bg));
+  background:color-mix(in srgb,var(--portfolio-panel-tint) 58%,transparent);
+}
+@media (forced-colors: active) {
+  html body.kn-ledger-letter.kn-ledger-paper.kn-ledger-embedded[data-kk-mypage-view="ledger"] :is(#tab-home > :is(.kk-paper-overview,.kk-monthly-entry,.kk-home-trend),#tab-dashboard > .kk-expense-breakdown) {background:Canvas}
+}
