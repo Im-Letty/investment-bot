@@ -451,3 +451,40 @@ body.kn-ledger-letter.kn-ledger-paper .kk-trend-heading #kkTrendPeriod {
   border-radius:999px!important;padding:8px 14px;
 }
 
+/* Category list: one column, opens on top of the form so nothing below it moves. */
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form {position:relative}
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form .kk-category-picker > :is(.kk-category-choices,.kk-category-editor):not([hidden]) {
+  position:absolute;z-index:30;inset-inline:0;top:var(--kk-cat-top,96px);box-sizing:border-box;
+  box-shadow:0 10px 28px color-mix(in srgb,var(--kn-ledger-ink) 16%,transparent);
+}
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form .kk-category-picker > .kk-category-choices {
+  grid-template-columns:minmax(0,1fr);max-height:min(320px,46vh);margin-top:0;
+}
+body.kn-ledger-letter.kn-ledger-paper .kk-monthly-form .kk-category-picker > .kk-category-editor {margin-top:0}
+
+/* Entry date calendar: opens over the form (nothing below it moves). */
+body.kn-ledger-paper .kk-monthly-form {position:relative}
+body.kn-ledger-paper #kkEntryDate {cursor:pointer}
+body.kn-ledger-paper .kk-cal {
+  position:absolute;z-index:40;inset-inline:0;box-sizing:border-box;padding:12px;
+  border:1px solid var(--kn-ledger-line);border-radius:12px;background:var(--kn-ledger-paper);color:var(--kn-ledger-ink);
+  font:400 calc(15px * var(--kn-ledger-scale,1))/1.4 var(--kn-ledger-sans);
+}
+body.kn-ledger-paper .kk-cal-title {padding:6px 4px 10px;font:500 calc(17px * var(--kn-ledger-scale,1))/1.4 var(--kn-ledger-serif,var(--kn-ledger-sans))}
+body.kn-ledger-paper .kk-cal-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+body.kn-ledger-paper .kk-cal-week {padding:4px 0 8px;text-align:center;color:var(--kn-ledger-muted);font-size:calc(12px * var(--kn-ledger-scale,1))}
+body.kn-ledger-paper .kk-cal-cell,body.kn-ledger-paper .kk-cal-blank {display:flex;justify-content:center;min-height:44px;border-top:1px solid var(--kn-ledger-line)}
+body.kn-ledger-paper .kk-cal-day {
+  position:relative;box-sizing:border-box;width:100%;max-width:44px;min-height:44px;padding:0;border:0;border-radius:0;
+  background:transparent;color:inherit;font:inherit;cursor:pointer;
+}
+body.kn-ledger-paper .kk-cal-day.kk-cal-has::after {content:"";position:absolute;inset-inline:0;bottom:6px;margin:auto;width:4px;height:4px;border-radius:50%;background:var(--kn-ledger-button)}
+body.kn-ledger-paper .kk-cal-day[aria-pressed="true"] {color:var(--kn-ledger-button);font-weight:700;box-shadow:inset 0 -2px 0 var(--kn-ledger-button)}
+body.kn-ledger-paper .kk-cal-day:focus-visible,body.kn-ledger-paper .kk-cal :is(.kk-cal-today,.kk-cal-cancel,.kk-cal-ok):focus-visible {outline:2px solid var(--kn-ledger-button);outline-offset:2px}
+body.kn-ledger-paper .kk-cal-today-row {display:flex;justify-content:center;margin-top:6px}
+body.kn-ledger-paper .kk-cal-today {min-height:44px;padding:0 18px;border:0;background:none;color:var(--kn-ledger-button);font:inherit;font-size:calc(14px * var(--kn-ledger-scale,1));font-weight:700;cursor:pointer}
+body.kn-ledger-paper .kk-cal-today:disabled {opacity:.4;cursor:default}
+body.kn-ledger-paper .kk-cal-actions {display:flex;gap:10px;margin-top:6px}
+body.kn-ledger-paper .kk-cal-actions button {flex:1;min-height:48px;border:1px solid var(--kn-ledger-line);border-radius:12px;background:var(--kn-ledger-paper);color:var(--kn-ledger-ink);font:inherit;font-size:calc(15px * var(--kn-ledger-scale,1));cursor:pointer}
+body.kn-ledger-paper .kk-cal-actions .kk-cal-ok {border-color:var(--kn-ledger-button);color:var(--kn-ledger-button);font-weight:700}
+@media (forced-colors:active) {body.kn-ledger-paper .kk-cal-day[aria-pressed="true"] {outline:2px solid Highlight}}
