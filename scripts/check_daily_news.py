@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import sys
 import time
+import unicodedata
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
@@ -23,7 +24,7 @@ PUBLICATION_STATES = frozenset(('starting', 'waiting', 'disabled', 'collecting',
     'cache_unavailable', 'unavailable', 'invalid_edition', 'configuration_unavailable'))
 OFFICIAL_SOURCE_HOSTS = {'総務省統計局': 'www.stat.go.jp', '財務省': 'www.mof.go.jp',
                          '日本銀行': 'www.boj.or.jp', '金融庁': 'www.fsa.go.jp',
-                         '内閣府': 'www5.cao.go.jp'}
+                         '内閣府': 'www5.cao.go.jp', '厚生労働省': 'www.mhlw.go.jp'}
 
 
 def valid_official_delivery(data, now):
@@ -131,6 +132,21 @@ def valid_official_delivery(data, now):
                 if (not cao_path or ''.join(cao_path.groups()) != pubday.strftime('%Y%m%d')
                         or ref['publication_precision'] != 'day' or ref['published_at'] is not None
                         or not re.fullmatch(r'月例経済報告（(?:1[0-2]|[1-9])月）', ref['title'])):
+                    return False
+            if ref['source'] == '厚生労働省':
+                # Match the reviewed monthly-labour release scope: dated page path,
+                # NFKC title for the same month, and date-only precision.
+                mhlw_path = re.fullmatch(
+                    r'/toukei/itiran/roudou/monthly/r(\d{2})/(\d{2})(\d{2})r/(\d{2})(\d{2})r\.html', url.path)
+                mhlw_title = re.fullmatch(r'毎月勤労統計調査ー(\d{4})\(令和(\d{1,2})\)年(1[0-2]|[1-9])月分結果確報',
+                                          re.sub(r'\s+', '', unicodedata.normalize('NFKC', ref['title'])))
+                if (not mhlw_path or mhlw_path.group(2, 3) != mhlw_path.group(4, 5) or not mhlw_title
+                        or int(mhlw_title.group(1)) != 2000 + int(mhlw_path.group(2))
+                        or int(mhlw_title.group(2)) != int(mhlw_title.group(1)) - 2018
+                        or int(mhlw_path.group(1)) != int(mhlw_title.group(2))
+                        or int(mhlw_title.group(3)) != int(mhlw_path.group(3))
+                        or (pubday.year, pubday.month) < (int(mhlw_title.group(1)), int(mhlw_title.group(3)))
+                        or ref['publication_precision'] != 'day' or ref['published_at'] is not None):
                     return False
             route, stamp = ref['selection_route'], ref['published_at']
             if intraday and (route != 'intraday' or pubday != day.date()

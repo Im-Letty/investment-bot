@@ -51,7 +51,7 @@ class DeliveryCheckTests(unittest.TestCase):
 
     def test_verified_empty_official_day_is_distinct_from_outage_and_publication(self):
         state = {'status': 'source_empty', 'source_mode': 'official', 'edition_date': '2026-10-04',
-                 'sources': ['総務省統計局', '財務省', '日本銀行', '金融庁', '内閣府'], 'last_error': None,
+                 'sources': ['総務省統計局', '財務省', '日本銀行', '金融庁', '内閣府', '厚生労働省'], 'last_error': None,
                  'cutoff_at': self.now.replace(hour=7, minute=30).timestamp()}
         empty = {'policy_version': 4, 'lang': 'ja', 'edition_date': '2026-10-04',
                  'news': [], 'digest': None, 'selection_status': 'unavailable'}
@@ -315,7 +315,7 @@ class DeliveryCheckTests(unittest.TestCase):
         original = deepcopy(data)
         state = {'status': 'source_empty', 'source_mode': 'official',
                  'edition_date': now.date().isoformat(),
-                 'sources': ['総務省統計局', '財務省', '日本銀行', '金融庁', '内閣府'], 'last_error': None,
+                 'sources': ['総務省統計局', '財務省', '日本銀行', '金融庁', '内閣府', '厚生労働省'], 'last_error': None,
                  'cutoff_at': now.replace(hour=7, minute=30).timestamp()}
         with patch('scripts.check_daily_news.datetime') as date_mock, \
                 patch('scripts.check_daily_news.check_window_seconds', return_value=1), \

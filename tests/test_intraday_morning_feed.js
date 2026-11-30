@@ -239,6 +239,39 @@ function caoPublication(options={},override={}){
   return data;
 }
 
+function mhlwPublication(options={},override={}){
+  const data=publication({precise:false,headline:'厚生労働省の確認済み毎月勤労統計',...options});
+  const day=data.news[0].published_date.replace(/-/g,'');
+  const year=Number(day.slice(0,4)),month=Number(day.slice(4,6));
+  const yymm=day.slice(2,4)+day.slice(4,6);
+  const wide=String(month).replace(/\d/g,d=>String.fromCharCode(0xff10+Number(d)));
+  changeRef(data,'source','厚生労働省');
+  changeRef(data,'title',override.title||'毎月勤労統計調査ー'+year+'（令和'+(year-2018)+'）年'+wide+'月分結果確報');
+  changeRef(data,'url',override.url||'https://www.mhlw.go.jp/toukei/itiran/roudou/monthly/r'+String(year-2018).padStart(2,'0')+'/'+yymm+'r/'+yymm+'r.html');
+  return data;
+}
+
+test('Labour ministry monthly survey renders only with its dated page path, same-month title and date-only metadata',async()=>{
+  for(const kind of ['morning','intraday']){
+    const data=mhlwPublication({kind}),a=app();a.start();await a.reply(0,data);
+    assert.match(a.html(),/厚生労働省の確認済み毎月勤労統計/);
+    assert.match(a.html(),/>厚生労働省 ↗<\/a>/);
+    assert.doesNotMatch(a.html(),/ 00:00|1970/);
+  }
+  const day=publication({precise:false}).news[0].published_date.replace(/-/g,'');
+  const yymm=day.slice(2,4)+day.slice(4,6),era=String(Number(day.slice(0,4))-2018).padStart(2,'0');
+  for(const override of [
+    {url:'https://www.mhlw.go.jp/stf/newpage_77700.html'},
+    {url:'https://www.mhlw.go.jp/toukei/itiran/roudou/monthly/r'+era+'/'+yymm+'r/dl/pdf'+yymm+'r.pdf'},
+    {url:'https://www.mhlw.go.jp/toukei/itiran/roudou/monthly/r'+era+'/'+yymm+'r/'+yymm.slice(0,2)+'13r.html'},
+    {url:'https://www.mhlw.go.jp/toukei/itiran/roudou/monthly/r01/'+yymm+'r/'+yymm+'r.html'},
+    {url:'https://www.cao.go.jp/toukei/itiran/roudou/monthly/r'+era+'/'+yymm+'r/'+yymm+'r.html'},
+    {title:'毎月勤労統計調査（全国調査）における公表値の訂正等について'}]){
+    const data=mhlwPublication({kind:'intraday'},override),a=app();a.start();await a.reply(0,data);
+    assert.doesNotMatch(a.html(),/厚生労働省の確認済み毎月勤労統計/);
+  }
+});
+
 test('Cabinet Office monthly report renders only with its dated PDF path, month title and date-only metadata',async()=>{
   for(const kind of ['morning','intraday']){
     const data=caoPublication({kind}),a=app();a.start();await a.reply(0,data);
