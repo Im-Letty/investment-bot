@@ -29,8 +29,10 @@ def statuses(names=OFFICIAL_NEWS_SOURCES):
 
 
 class FsaPipelineTest(TestCase):
-    def test_five_fixed_sources_without_licensed_commercial_rss_change(self):
-        self.assertEqual(OFFICIAL_NEWS_SOURCES, ("総務省統計局", "財務省", "日本銀行", "金融庁", "内閣府"))
+    def test_six_fixed_sources_without_licensed_commercial_rss_change(self):
+        self.assertEqual(OFFICIAL_NEWS_SOURCES, ("総務省統計局", "財務省", "日本銀行", "金融庁", "内閣府", "厚生労働省"))
+        self.assertEqual(sources.FEEDS["厚生労働省"], "https://www.mhlw.go.jp/stf/news.rdf")
+        self.assertEqual(producer.OFFICIAL_SOURCES["厚生労働省"], "www.mhlw.go.jp")
         self.assertEqual(sources.FEEDS["内閣府"], "https://www.cao.go.jp/rss/news.rdf")
         self.assertEqual(producer.OFFICIAL_SOURCES["内閣府"], "www5.cao.go.jp")
         self.assertEqual(sources.FEEDS["金融庁"], "https://www.fsa.go.jp/fsaNewsListAll_rss2.xml")
@@ -121,6 +123,7 @@ class FsaPipelineTest(TestCase):
         cache.OfficialNewsCache(storage, collector, clock=clock).collect(NOW.timestamp())
         key = next(key for key in storage.values if "/polls/" in key and key.endswith(".json"))
         storage.values[key]["source_status"].pop("内閣府")
+        storage.values[key]["source_status"].pop("厚生労働省")
         before = deepcopy(storage.values[key])
         restored = cache.OfficialNewsCache(storage, Mock(), clock=clock).snapshot(NOW.timestamp())
         self.assertEqual(storage.values[key], before)
@@ -128,6 +131,26 @@ class FsaPipelineTest(TestCase):
         self.assertEqual(restored["source_status"]["内閣府"]["status"], "fetch_incomplete")
         self.assertEqual(restored["source_cache_observations"]["legacy_four_source_polls"], 1)
         self.assertFalse(healthy_empty_manifest({"articles": [], "source_status": restored["source_status"]}))
+
+    def test_exact_legacy_five_is_read_but_labour_ministry_unknown_not_healthy(self):
+        storage = Storage()
+        diagnostics = statuses()
+        def collector(*args, **kwargs):
+            kwargs["diagnostics"].update(diagnostics)
+            return []
+        clock = lambda: NOW.timestamp()
+        cache.OfficialNewsCache(storage, collector, clock=clock).collect(NOW.timestamp())
+        key = next(key for key in storage.values if "/polls/" in key and key.endswith(".json"))
+        storage.values[key]["source_status"].pop("厚生労働省")
+        before = deepcopy(storage.values[key])
+        restored = cache.OfficialNewsCache(storage, Mock(), clock=clock).snapshot(NOW.timestamp())
+        self.assertEqual(storage.values[key], before)
+        self.assertEqual(restored["source_status"]["厚生労働省"]["feed_status"], "not_completed")
+        self.assertEqual(restored["source_status"]["厚生労働省"]["status"], "fetch_incomplete")
+        self.assertEqual(restored["source_cache_observations"]["legacy_five_source_polls"], 1)
+        self.assertFalse(healthy_empty_manifest({"articles": [], "source_status": restored["source_status"]}))
+        from intraday_news_runtime import _healthy_snapshot
+        self.assertFalse(_healthy_snapshot(restored, NOW.timestamp()))
 
     def test_exact_legacy_three_is_read_but_fsa_unknown_not_healthy(self):
         storage = Storage()
@@ -141,6 +164,7 @@ class FsaPipelineTest(TestCase):
         key = next(key for key in storage.values if "/polls/" in key and key.endswith(".json"))
         storage.values[key]["source_status"].pop("金融庁")
         storage.values[key]["source_status"].pop("内閣府")
+        storage.values[key]["source_status"].pop("厚生労働省")
         before = deepcopy(storage.values[key])
         restored = cache.OfficialNewsCache(storage, Mock(), clock=clock).snapshot(NOW.timestamp())
         self.assertEqual(storage.values[key], before)
@@ -179,6 +203,7 @@ class FsaPipelineTest(TestCase):
         key = next(key for key in storage.values if "/polls/" in key and key.endswith(".json"))
         storage.values[key]["source_status"].pop("金融庁")
         storage.values[key]["source_status"].pop("内閣府")
+        storage.values[key]["source_status"].pop("厚生労働省")
         before = deepcopy(storage.values)
         restored = cache.OfficialNewsCache(storage, Mock(), clock=clock).snapshot(NOW.timestamp())
         self.assertEqual(restored["articles"][0]["body"], row["body"])

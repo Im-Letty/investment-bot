@@ -3,7 +3,7 @@
   'use strict';
   var newsCache={}, newsPending={}, newsTimers={}, newsAttempts={}, marketPending=null, marketRetry=null;
   var NEWS_TTL=120000, MAX_NEWS_AGE=900000, MAX_MARKET_AGE=7*86400000;
-  var officialSourceHosts={'総務省統計局':'www.stat.go.jp','財務省':'www.mof.go.jp','日本銀行':'www.boj.or.jp','金融庁':'www.fsa.go.jp','内閣府':'www5.cao.go.jp'};
+  var officialSourceHosts={'総務省統計局':'www.stat.go.jp','財務省':'www.mof.go.jp','日本銀行':'www.boj.or.jp','金融庁':'www.fsa.go.jp','内閣府':'www5.cao.go.jp','厚生労働省':'www.mhlw.go.jp'};
   var shownLanguage=null, shownEdition=null, shownNews=null, shownState=null, newsLoadedAt={}, started=false;
   var initialNews=null, initialRead=false, publishedNews={}, publishedRead={}, newsPeriods={}, publishedFloors={}, updateObservations={};
   var copy={
@@ -88,6 +88,12 @@
       // Match the server's dated monthly-report PDF scope; the feed time is not an original time.
       var caoPath=/^\/keizai3\/getsurei\/(\d{4})\/(\d{2})(\d{2})getsurei\/main\.pdf$/.exec(url.pathname);
       if(!caoPath||caoPath[1]+caoPath[2]+caoPath[3]!==item.published_date.replace(/-/g,'')||item.publication_precision!=='day'||item.published_at!==null||typeof item.title!=='string'||!/^月例経済報告（(?:1[0-2]|[1-9])月）$/.test(item.title))return false;
+    }
+    if(item.source==='厚生労働省'){
+      // Match the server's monthly-labour release scope; the feed time is not an original time.
+      var mhlwPath=/^\/toukei\/itiran\/roudou\/monthly\/r(\d{2})\/(\d{2})(\d{2})r\/(\d{2})(\d{2})r\.html$/.exec(url.pathname);
+      var mhlwTitle=typeof item.title==='string'?/^毎月勤労統計調査ー(\d{4})\(令和(\d{1,2})\)年(1[0-2]|[1-9])月分結果確報$/.exec(item.title.normalize('NFKC').replace(/\s+/g,'')):null;
+      if(!mhlwPath||!mhlwTitle||mhlwPath[2]!==mhlwPath[4]||mhlwPath[3]!==mhlwPath[5]||2000+Number(mhlwPath[2])!==Number(mhlwTitle[1])||Number(mhlwTitle[2])!==Number(mhlwTitle[1])-2018||Number(mhlwPath[1])!==Number(mhlwTitle[2])||Number(mhlwPath[3])!==Number(mhlwTitle[3])||item.published_date.slice(0,7)<mhlwTitle[1]+'-'+('0'+mhlwTitle[3]).slice(-2)||item.publication_precision!=='day'||item.published_at!==null)return false;
     }
     if(item.source==='金融庁'){
       // Match the server's HTML-only FSA scope. Its RSS delivery time is not

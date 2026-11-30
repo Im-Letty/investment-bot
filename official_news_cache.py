@@ -16,7 +16,8 @@ from urllib.parse import urlsplit
 from morning_news_window import JST, MAX_ARTICLES, _number, _verified_article
 from news_cache import OFFICIAL_NEWS_SOURCES
 from official_boj_facts import valid_policy_fact_record
-from official_news_sources import HOSTS, _article_path, _safe_url, valid_cao_record, valid_fsa_record
+from official_news_sources import (HOSTS, _article_path, _safe_url, valid_cao_record, valid_fsa_record,
+                                   valid_mhlw_record)
 from official_mof_short_source import SCOPE as MOF_SHORT_SCOPE, SHORT_EVIDENCE, valid_short_mof_record
 
 PREFIX = "official-sources/v1"
@@ -45,6 +46,7 @@ _LEGACY_SOURCE_SCHEMAS = {
     frozenset(("総務省統計局", "財務省")): "legacy_two_source_polls",
     frozenset(("総務省統計局", "財務省", "日本銀行")): "legacy_three_source_polls",
     frozenset(("総務省統計局", "財務省", "日本銀行", "金融庁")): "legacy_four_source_polls",
+    frozenset(("総務省統計局", "財務省", "日本銀行", "金融庁", "内閣府")): "legacy_five_source_polls",
 }
 
 
@@ -124,6 +126,8 @@ def _article(value, now):
         raise ValueError("invalid_source_cache_article")
     if value.get('source') == '内閣府' and not valid_cao_record(value):
         raise ValueError("invalid_source_cache_article")
+    if value.get('source') == '厚生労働省' and not valid_mhlw_record(value):
+        raise ValueError("invalid_source_cache_article")
     row = {field: deepcopy(value[field]) for field in _FIELDS if field in value}
     row["body"] = value["body"]
     if "observed_at" in row and (not _number(row["observed_at"])
@@ -156,6 +160,7 @@ class OfficialNewsCache:
         self._claims = {}
         self._observations = {"legacy_two_source_polls": set(), "legacy_three_source_polls": set(),
                               "legacy_four_source_polls": set(),
+                              "legacy_five_source_polls": set(),
                               "concurrent_read_records": set()}
         self._read_deadline = self._monotonic_deadline = None
         self._active_read_diagnostics = None
