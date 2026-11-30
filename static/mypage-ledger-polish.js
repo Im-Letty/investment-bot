@@ -86,7 +86,28 @@
     var u = 1 - t;
     return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d;
   }
+  // The faint line sits behind the whole screen, so its box lives in the MyPage overlay of the parent page
+  // when the ledger is shown inside it (the frame is narrower than the screen), otherwise in this page's body.
+  function graphBox() {
+    var holder = doc.body, hostDoc = doc;
+    try {
+      if (window.parent !== window && window.parent.document.body.classList.contains('kn-home-a')) {
+        var overlay = window.parent.document.getElementById('myPageOv');
+        if (overlay) { holder = overlay; hostDoc = window.parent.document; }
+      }
+    } catch (ignore) {}
+    var box = null;
+    for (var i = 0; i < holder.children.length; i++) if (holder.children[i].classList && holder.children[i].classList.contains('kk-bg-graph')) box = holder.children[i];
+    if (!box) {
+      box = hostDoc.createElement('div');
+      box.className = 'kk-bg-graph';
+      box.setAttribute('aria-hidden', 'true');
+      holder.insertBefore(box, holder.firstChild);
+    }
+    return {box: box, doc: hostDoc};
+  }
   function shapeGoalLine(hero, list) {
+    var host = graphBox(), box = host.box, hostDoc = host.doc;
     var track = hero.querySelector('#poGoalBody .po-track');
     var amounts = Array.prototype.map.call(list.querySelectorAll('.po-asset-values strong'), function (el) {
       return amountOf(el.textContent);
@@ -99,16 +120,16 @@
     // not while the page is first loading.
     var shape = amounts.length ? key : '';
     if (shape && lineShape && shape !== lineShape && Date.now() - openedAt > 2500) {
-      doc.body.classList.remove('kk-line-redraw');
-      void doc.body.offsetWidth;
-      doc.body.classList.add('kk-line-redraw');
-      setTimeout(function () { doc.body.classList.remove('kk-line-redraw'); }, 2600);
+      box.classList.remove('kk-line-redraw');
+      void box.offsetWidth;
+      box.classList.add('kk-line-redraw');
+      setTimeout(function () { box.classList.remove('kk-line-redraw'); }, 2600);
     }
     if (shape) lineShape = shape;
-    var style = doc.getElementById('kkGoalLineMotion');
+    var style = hostDoc.getElementById('kkGoalLineMotion');
     var total = amounts.reduce(function (sum, value) { return sum + Math.max(0, value); }, 0);
     if (progress < 0 || !amounts.length || !(total > 0)) {
-      doc.body.style.removeProperty('--kk-goal-art');
+      box.style.removeProperty('--kk-goal-art');
       if (style) style.remove();
       return;
     }
@@ -145,7 +166,7 @@
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="none">' +
       '<path d="' + path + ' L' + END + ' 110 L0 110Z" fill="#000" opacity=".35"/>' +
       '<path d="' + path + '" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
-    doc.body.style.setProperty('--kk-goal-art', 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
+    box.style.setProperty('--kk-goal-art', 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")');
     // The glowing dot follows the same line from its start to its tip (keyframes every 5%).
     var frames = '';
     for (var step = 0; step <= 100; step += 5) {
@@ -154,9 +175,9 @@
       frames += step + '%{--kk-dx:' + Math.min(98.6, Math.max(1.5, best[0] / 4)).toFixed(1) + '%;--kk-dy:' + (best[1] / 110).toFixed(3) + '}';
     }
     if (!style) {
-      style = doc.createElement('style');
+      style = hostDoc.createElement('style');
       style.id = 'kkGoalLineMotion';
-      doc.head.appendChild(style);
+      hostDoc.head.appendChild(style);
     }
     style.textContent = '@keyframes kkDotClimb{' + frames + '}';
   }

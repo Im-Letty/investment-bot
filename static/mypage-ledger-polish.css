@@ -236,54 +236,6 @@ html body.kn-ledger-letter #tab-assets .kk-asset-icon svg {
   html body.kn-ledger-letter #tab-assets #poGoalHero .kk-goal-spark {display:none}
 }
 
-/* Faint investment drawing as the page background, fixed to the bottom. They sit behind everything,
-   ignore taps, and are light enough not to compete with the text. */
-html body.kn-ledger-letter[data-kk-mypage-view="assets"]::before {
-  content:"";position:fixed;z-index:-1;pointer-events:none;
-  background-color:color-mix(in srgb,var(--kn-ledger-button,#607765) 8%,transparent);
-  -webkit-mask:var(--kk-art) no-repeat center/contain;mask:var(--kk-art) no-repeat center/contain;
-}
-html body.kn-ledger-letter[data-kk-mypage-view="assets"]::before {
-  --kk-art:var(--kk-goal-art,url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" preserveAspectRatio="none"><path d="M0 104 C50 100 80 102 120 92 S190 94 230 78 S300 74 340 50 S385 22 400 12 L400 110 L0 110Z" fill="%23000" opacity=".35"/><path d="M0 104 C50 100 80 102 120 92 S190 94 230 78 S300 74 340 50 S385 22 400 12" fill="none" stroke="%23000" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'));
-  /* Page background: full width, fixed to the bottom of the screen. */
-  inset-inline:0;inset-block-end:0;block-size:min(220px,30vh);
-  -webkit-mask-size:100% 100%;mask-size:100% 100%;
-}
-/* The line stays still; it redraws from left to right only after the saved amounts change. */
-html body.kn-ledger-letter[data-kk-mypage-view="assets"].kk-line-redraw::before {
-  animation:kkArtDraw 2.4s linear both;
-}
-@keyframes kkArtDraw {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-@media (prefers-reduced-motion:reduce) {
-  html body.kn-ledger-letter[data-kk-mypage-view="assets"].kk-line-redraw::before {animation:none}
-}
-@media (forced-colors: active) {
-  html body.kn-ledger-letter[data-kk-mypage-view="assets"]::before {display:none}
-}
-
-/* One glowing dot slowly climbs along the goal line, starting over each time it reaches the edge. */
-@property --kk-dx {syntax:"<percentage>";inherits:false;initial-value:98.6%}
-@property --kk-dy {syntax:"<number>";inherits:false;initial-value:.12}
-@property --kk-glow {syntax:"<length>";inherits:false;initial-value:11px}
-html body.kn-ledger-letter[data-kk-mypage-view="assets"]::after {
-  --kk-core:color-mix(in srgb,var(--kn-ledger-button,#607765) 36%,#ffffff);
-  --kk-halo:color-mix(in srgb,var(--kn-ledger-button,#607765) 16%,transparent);
-  content:"";position:fixed;z-index:-1;pointer-events:none;
-  /* 28px taller than the line drawing so the glow is never cut off at the top. */
-  inset-inline:0;inset-block-end:0;block-size:calc(min(220px,30vh) + 28px);
-  background:radial-gradient(circle var(--kk-glow) at var(--kk-dx) calc(28px + var(--kk-dy) * (100% - 28px)),
-    var(--kk-core) 0 3.5px,var(--kk-halo) 4.5px,transparent 100%);
-  /* Starts once the goal bar has finished growing, then climbs again and again. */
-  animation:kkDotClimb 9s 2.8s linear infinite both,kkDotGlow 1s 2.8s ease-in-out infinite alternate both;
-}
-@keyframes kkDotGlow {from{--kk-glow:8px}to{--kk-glow:15px}}
-@keyframes kkDotClimb {0%{--kk-dx:1.5%;--kk-dy:0.945}5%{--kk-dx:5.3%;--kk-dy:0.932}10%{--kk-dx:10.1%;--kk-dy:0.923}15%{--kk-dx:15.2%;--kk-dy:0.913}20%{--kk-dx:20.1%;--kk-dy:0.899}25%{--kk-dx:24.9%;--kk-dy:0.875}30%{--kk-dx:30.0%;--kk-dy:0.836}35%{--kk-dx:35.0%;--kk-dy:0.805}40%{--kk-dx:39.8%;--kk-dy:0.795}45%{--kk-dx:45.1%;--kk-dy:0.792}50%{--kk-dx:49.7%;--kk-dy:0.781}55%{--kk-dx:55.3%;--kk-dy:0.738}60%{--kk-dx:59.7%;--kk-dy:0.680}65%{--kk-dx:65.3%;--kk-dy:0.635}70%{--kk-dx:69.9%;--kk-dy:0.614}75%{--kk-dx:75.2%;--kk-dy:0.588}80%{--kk-dx:80.0%;--kk-dy:0.542}85%{--kk-dx:85.0%;--kk-dy:0.455}90%{--kk-dx:90.0%;--kk-dy:0.344}95%{--kk-dx:95.1%;--kk-dy:0.227}100%{--kk-dx:96.0%;--kk-dy:0.109}}
-@media (prefers-reduced-motion:reduce) {
-  html body.kn-ledger-letter[data-kk-mypage-view="assets"]::after {animation:none}
-}
-@media (forced-colors: active) {
-  html body.kn-ledger-letter[data-kk-mypage-view="assets"]::after {display:none}
-}
 /* Asset kind list: opens on top of the page as a small menu, so the card does not grow. */
 html body.kn-ledger-letter #tab-assets #poEditor .po-field:has(> #poAssetKinds) {position:relative}
 html body.kn-ledger-letter #tab-assets #poEditor #poAssetKinds {
