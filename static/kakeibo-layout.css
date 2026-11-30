@@ -425,3 +425,17 @@ body.kn-ledger-paper.kn-ledger-embedded[data-kk-mypage-view="assets"] #tab-asset
     background:Canvas;
   }
 }
+
+/* Expense breakdown with no spending: a soft dashed ring and the amount, no sentence. */
+.kk-chart-empty.kk-expense-zero {
+  position:relative;display:flex;align-items:center;justify-content:center;
+  width:100%;max-width:170px;aspect-ratio:1;margin:0 auto;padding:0;
+}
+.kk-chart-empty.kk-expense-zero[hidden] {display:none}
+.kk-chart-empty.kk-expense-zero svg {position:absolute;inset:0;width:100%;height:100%}
+.kk-chart-empty.kk-expense-zero circle {stroke:var(--kn-ledger-line,#dce6d7);opacity:.7}
+.kk-chart-empty.kk-expense-zero b {
+  position:relative;color:var(--kn-ledger-ink,#1a3325);
+  font:700 calc(24px * var(--kn-ledger-scale,1))/1.2 var(--kn-ledger-serif,serif);
+}
+body.kn-ledger-paper .kk-expense-chart:has(.kk-expense-zero:not([hidden])) {justify-content:center}

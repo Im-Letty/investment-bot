@@ -70,7 +70,7 @@
   <link rel="stylesheet" href="/static/mypage-kakeibo-theme.css?v=20261103-reading-ink1">
   <link rel="stylesheet" href="/static/site-typography.css?v=20261011-type1">
   <script defer src="/static/mypage-kakeibo-theme.js?v=20261110-subtle-ivory1"></script>
-  <link rel="stylesheet" href="/static/kakeibo-layout.css?v=20261130-add-button1">
+  <link rel="stylesheet" href="/static/kakeibo-layout.css?v=20261130-expense-empty1">
   <script defer src="/static/kakeibo-layout.js?v=20261103-fast-open1"></script>
   <script defer src="/static/portfolio-overview.js?v=20261115-entry-ivory1"></script>
   <link rel="stylesheet" href="/static/kakeibo-calendar-designs.css?v=20261113-month-slide1">
@@ -1833,6 +1833,20 @@ function kkExpenseData(range){
   return {from:range.from,to:range.to,categories:categories,values:values,total:unreadable?null:total,unreadable:unreadable,
     canChart:!unreadable&&total>0&&values.every(function(value){return value>=0;})};
 }
+function kkExpenseZeroNote(canvas,zero){
+  var note=canvas&&canvas.parentElement&&canvas.parentElement.querySelector('.kk-chart-empty');
+  if(!note)return;
+  note.classList.toggle('kk-expense-zero',zero);
+  if(!zero){note.removeAttribute('role');note.removeAttribute('aria-label');return;}
+  var ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),ring=document.createElementNS(ns,'circle'),amount=document.createElement('b');
+  note.textContent='';
+  note.setAttribute('role','img');note.setAttribute('aria-label',kkT('kk_expense_zero'));
+  svg.setAttribute('viewBox','0 0 140 140');svg.setAttribute('aria-hidden','true');
+  ring.setAttribute('cx','70');ring.setAttribute('cy','70');ring.setAttribute('r','54');ring.setAttribute('fill','none');
+  ring.setAttribute('stroke-width','18');ring.setAttribute('stroke-dasharray','4 8');
+  svg.appendChild(ring);amount.setAttribute('aria-hidden','true');amount.textContent=kkTrendYen(0);
+  note.appendChild(svg);note.appendChild(amount);
+}
 function kkExpenseRender(range){
   var expense=kkExpenseData(range),caption=document.getElementById('kkExpenseRange');
   if(caption)caption.textContent=expense.from.replace('-','/')+' — '+expense.to.replace('-','/')+' · '+kkT('kk_js_total')+' '+(expense.unreadable?kkT('kk_trend_amount_unknown'):kkTrendYen(expense.total));
@@ -1844,6 +1858,7 @@ function kkExpenseRender(range){
   if(canvas){
     canvas.setAttribute('aria-label',kkT('kk_card_pie_expense')+' '+(caption?caption.textContent:''));
     _chartEmpty(canvas,kkT(expense.unreadable?'kk_expense_unreadable':signed?'kk_expense_signed':'kk_expense_zero'),!expense.canChart);
+    kkExpenseZeroNote(canvas,!expense.canChart&&!expense.unreadable&&!signed);
     _renderChart('donutChart','donut',canvas,expense.canChart?{type:'pie',data:{kkExpensePeriod:[expense.from,expense.to],labels:expense.categories.map(kkCat),datasets:[{data:expense.values,backgroundColor:colors,borderWidth:3,borderColor:'#fff'}]},options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(context){return context.label+': '+kkTrendYen(context.parsed);}}}},cutout:'65%'}}:null);
   }
   var legend=document.getElementById('donut-legend');
